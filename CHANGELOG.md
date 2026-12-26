@@ -1,5 +1,14 @@
 # Release notes
 
+## 1.2.3
+
+- Badges hide while you can't act on them. Research idle, Shipyard idle and Moon Dockyard idle hide while that building is being upgraded, and Ship repairs hides when no damaged ship there can be repaired now. Ship maintenance keeps showing.
+- Research idle also hides when the lab is on the Arc or there is nothing it can start. Being short of resources doesn't hide it.
+- The Planetary and the Orbital Shipyard count separately, so one that is idle shows while the other one builds.
+- Building repairs shows raid damage and defenses you can repair during an upgrade, and leaves out what the upgrade blocks.
+- Outposts, expedition slots, debris, artifacts and crew slots only show when you can do something about them.
+- Mute a build or shipyard reminder in the game's own planet list and our badge for it is hidden too.
+
 ## 1.2.2
 
 - New module, General. Its first tool is a to-do list: click TO DO on the right edge of any page to open it. Type a task and press Enter, tick it when it's done, and click its text to change it. Undo brings back the last ones you ticked, for up to 24 hours.
