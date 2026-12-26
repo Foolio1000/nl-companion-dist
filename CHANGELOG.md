@@ -1,5 +1,13 @@
 # Release notes
 
+## 1.1.0
+
+- New module, Planet tables: Buildings, Research and Shipyard as tables, with costs, ROI, RSS per energy and one button per row. A Table | Cards switch brings back the game's own cards, and settings hold your ten resource values.
+- The buttons in the tables act in the game. One click sends one request, and anything that loses resources or can't be stopped asks first.
+- One switch at the top of Companion settings turns the whole Companion off and brings back the base game, for when something is broken. The guide and settings stay, your settings are kept, and updates still arrive.
+- When the check for a new version gets an error, it tries again within seconds instead of waiting ten minutes. This and the off switch are only sure to work once 1.1.0 or later is installed in Tampermonkey.
+- The energy badge recognises an upgrade that is already in the queue.
+
 ## 1.0.1
 
 The first release. Its first module is Badges.
