@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.2.6
+
+- New module, Logistics. After Bring missing, the Dispatch page is filled in for you: the cargo, never more than the planet has, and the transports. Check it and press Dispatch Fleet.
+- It leaves the hydrogen the flight needs. If the planet or its transports can't cover everything, Partial load shows what will still be missing.
+- Bring missing counts deliveries, transfers and loaded fleets coming home as if they had landed, and brings only the rest. When everything is coming, the button says On its way.
+- Fixed: Apply prepared cargo filled in more than the planet had, which kept Dispatch Fleet grey.
+
 ## 1.2.5
 
 - Fleet slots in the game's top bar, right of the planet, on every page: how many are in use and how many you have, such as 7/12. They turn yellow when all are in use. They belong to the General module.
