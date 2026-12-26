@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.2.2
+
+- New module, General. Its first tool is a to-do list: click TO DO on the right edge of any page to open it. Type a task and press Enter, tick it when it's done, and click its text to change it. Undo brings back the last ones you ticked, for up to 24 hours.
+- The list is saved in your browser for each player and server. It reads nothing from the game and sends nothing.
+
 ## 1.2.1
 
 - New module, Templates: save a fleet once and use it again. Each template is for one exact target, such as Ambush 2 or a Marauder camp, and holds the ships and the carrier assignment.
