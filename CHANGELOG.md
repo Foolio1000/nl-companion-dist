@@ -1,5 +1,13 @@
 # Release notes
 
+## 1.2.10
+
+- Research: Unfinished is now called Hide completed, and Lab ready is called Levelable.
+- Research that is in your plan has a Remove from plan button.
+- When you start research that takes an hour or more, a small window offers to ask for help, as it does for buildings. Settings can turn it off or change the hours.
+- A section you close or open on Buildings, Research or Shipyard stays that way on every planet and after a reload.
+- What a row needs is always on the right, like the buttons, and is no longer cut off. The Rare column in the Shipyard shows every resource.
+
 ## 1.2.9
 
 - New module, PVE: a launch bar at the top of the Genesis, Xenoarchaeology, Expeditions, Patrol, Wormholes and Pirates tabs. It shows what you are about to send, where from, and how many are out.
