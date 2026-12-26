@@ -1,5 +1,18 @@
 # Release notes
 
+## 1.2.1
+
+- New module, Templates: save a fleet once and use it again. Each template is for one exact target, such as Ambush 2 or a Marauder camp, and holds the ships and the carrier assignment.
+- A Templates box in the send windows for Genesis, expeditions, pirates, anomalies, patrol, dig sites, wormholes, mining and Dispatch. It fills in the template you last used for that target and says what the planet is short of. You still press the game's own send button. A setting turns the filling in off.
+- A Templates tab on the Fleet page, right of AI Officer, to make, change, copy and delete them.
+- Mining templates can be a whole fleet, or an escort that follows the mining ships you choose.
+- Bring in templates copies the ones you saved in the game and in 0.5. The originals stay as they are.
+- In the planet tables, Buildings, Research and Shipyard are grouped by type. What you can't start, have completed or have hidden stays at the bottom.
+- In the Shipyard you can type how many ships you want even when the planet can't pay for them. Bring then brings what is missing for exactly that number.
+- A Diplomatic Embassy is unavailable when you already have one on another planet.
+- The Cultural Center, Logistics Hub and Construction Yard show their effect.
+- The Trader and Artifacts badges open the right Research tab.
+
 ## 1.2.0
 
 - New module, Ally Help: one page in the left menu, above Alliance, to ask your alliance for help with your buildings and research and to send help to allies. You see it when you are in an alliance.
