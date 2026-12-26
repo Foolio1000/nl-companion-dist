@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.1
+
+- The section headers in the planet tables stand out from the rows.
+
 ## 1.1.0
 
 - New module, Planet tables: Buildings, Research and Shipyard as tables, with costs, ROI, RSS per energy and one button per row. A Table | Cards switch brings back the game's own cards, and settings hold your ten resource values.
