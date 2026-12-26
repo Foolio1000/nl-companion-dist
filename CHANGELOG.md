@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.2.5
+
+- Fleet slots in the game's top bar, right of the planet, on every page: how many are in use and how many you have, such as 7/12. They turn yellow when all are in use. They belong to the General module.
+- Ally Help no longer shows the free fleet slots in its header, now that they are in the top bar. When none is free, it still says when the next one is.
+- Fixed: having a send window open, or choosing a supply planet, made 1.0 count a fleet that wasn't sent, for up to a minute, and read the fleets again.
+- No Templates box in Dispatch when the mission is Deliver.
+
 ## 1.2.4
 
 - The type you choose on Buildings, Research or Shipyard stays chosen when you switch between Table and Cards.
