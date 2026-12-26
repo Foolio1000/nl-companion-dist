@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.11
+
+- The list on a badge shows up to 20 rows without a scroll bar.
+
 ## 1.2.10
 
 - Research: Unfinished is now called Hide completed, and Lab ready is called Levelable.
