@@ -1,5 +1,17 @@
 # Release notes
 
+## 1.2.4
+
+- The type you choose on Buildings, Research or Shipyard stays chosen when you switch between Table and Cards.
+- Research table: choose an era, and tick Unfinished, Lab ready, Affordable or Plan. Shipyard table: tick Available or Here. The Companion remembers them.
+- Search on all three tables finds descriptions and effects too, and what a research unlocks.
+- An opened row shows every effect, what is still needed with links to it, the highest level a research can reach, what a building uses, and the shield, weapon, armor and rapid fire of a ship.
+- In the Shipyard, cost, crew and time follow the number you type. You choose how many damaged ships to repair, and whether the shipyard or a Repair Ship does it.
+- When a ship order needs more crew than you have free, you choose which buildings give up workers.
+- Buildings: top up a defense repair, and see how long a damaged level is safe.
+- Research and Build are grey while the lab or shipyard upgrades, because the game refuses them then. A repair doesn't count as an upgrade.
+- One set of button colors everywhere: blue does it, gold gets what is missing, red takes something away.
+
 ## 1.2.3
 
 - Badges hide while you can't act on them. Research idle, Shipyard idle and Moon Dockyard idle hide while that building is being upgraded, and Ship repairs hides when no damaged ship there can be repaired now. Ship maintenance keeps showing.
