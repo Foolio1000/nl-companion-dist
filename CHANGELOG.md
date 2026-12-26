@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.2.8
+
+- Resources on their way: Buildings, Research, Shipyard and your moons' pages list the fleets bringing resources there, with what each one carries, when it lands and the total. It is part of Logistics.
+- Over storage, in red, shows what won't fit once everything has landed.
+- On a moon the list replaces the game's own missions list, unless that one also has fleets that leave or carry nothing.
+
 ## 1.2.7
 
 - A lighter look everywhere: buttons are thin outlines that fill in when you point at them, section headers are a faint band, and less text is bold.
