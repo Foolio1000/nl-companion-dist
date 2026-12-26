@@ -1,5 +1,13 @@
 # Release notes
 
+## 1.2.9
+
+- New module, PVE: a launch bar at the top of the Genesis, Xenoarchaeology, Expeditions, Patrol, Wormholes and Pirates tabs. It shows what you are about to send, where from, and how many are out.
+- Expeditions and Patrol: choose the planet and template in the bar and press Launch. The zone, depth, mode and hours you pick with the game's buttons are remembered.
+- Genesis, Wormholes and Pirates: choose a planet, with its distance, and a template in each row. Nearest picks the closest planet that has the ships. Attack or Enter opens the game's window with both filled in, and a Genesis attack with the retreat setting you last chose.
+- Xenoarchaeology: Send dig opens the game's window with your planet, template and dig mode.
+- On Expeditions and Patrol the templates are now in the launch bar instead of lower on the page.
+
 ## 1.2.8
 
 - Resources on their way: Buildings, Research, Shipyard and your moons' pages list the fleets bringing resources there, with what each one carries, when it lands and the total. It is part of Logistics.
