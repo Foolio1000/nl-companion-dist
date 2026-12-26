@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.2.12
+
+- Click the Messages badge to open the newest unread message. Each line on its list opens its own.
+- The shipyard icon in the game's planet list follows our idle badges. It also shows when only one of a planet's two yards is idle, and hovering over it says which. It's gone while that yard is being upgraded.
+- Badges for cyber reports, field scan reports and open crew slots now open the right tab. The one for idle mining ships opens the planet or moon that has the most of them.
+
 ## 1.2.11
 
 - The list on a badge shows up to 20 rows without a scroll bar.
