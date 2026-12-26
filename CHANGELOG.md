@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.7
+
+- A lighter look everywhere: buttons are thin outlines that fill in when you point at them, section headers are a faint band, and less text is bold.
+
 ## 1.2.6
 
 - New module, Logistics. After Bring missing, the Dispatch page is filled in for you: the cargo, never more than the planet has, and the transports. Check it and press Dispatch Fleet.
