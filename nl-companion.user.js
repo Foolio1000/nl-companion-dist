@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Nexus Legacy Companion
 // @namespace    https://github.com/foolio1000/nl-companion
-// @version      1.0.1
-// @description  Badges that show what needs you in Nexus Legacy.
+// @version      1.1.0
+// @description  Badges and planet tables for Nexus Legacy.
 // @include      /^https:\/\/s\d+\.nexuslegacy\.space\//
 // @run-at       document-start
 // @grant        none
@@ -11,7 +11,7 @@
 // @downloadURL  https://raw.githubusercontent.com/Foolio1000/nl-companion-dist/main/nl-companion.user.js
 // ==/UserScript==
 "use strict";
-const NLC_VERSION = "1.0.1";
+const NLC_VERSION = "1.1.0";
 "use strict";
 (() => {
   // src/data/store.ts
@@ -42,6 +42,9 @@ const NLC_VERSION = "1.0.1";
       this.entries.set(key2, entry);
       for (const fn of this.listeners) fn(key2);
       return true;
+    }
+    drop(which) {
+      for (const k of [...this.entries.keys()]) if (which(k)) this.entries.delete(k);
     }
     /** The player changed something this data depends on: older and cached copies are now out of date. */
     markWritten(key2, at) {
@@ -104,32 +107,33 @@ const NLC_VERSION = "1.0.1";
   var SAFETY_MS = 30 * 6e4;
   var MOON_SAFETY_MS = 2 * 36e5;
   var key = (kind, id) => `${kind}:${id}`;
-  var pack = (r) => [r.kind === "moon" ? 1 : 0, r.id, r.name, r.produced, r.used, r.damaged, Object.entries(r.power).map(([k, p]) => [k, ...p]), (r.lab ? 1 : 0) + (r.yard ? 2 : 0), r.readAt, r.energyAt, r.queue, r.landsAt ?? 0, r.old === "all" ? 2 : r.old ? 1 : 0, r.oldAt ?? 0];
-  function unpack(raw) {
-    if (!Array.isArray(raw)) return null;
-    const [kind, id, name, produced, used, damaged2, power, flags, readAt, energyAt, queue2, landsAt, old, oldAt] = raw;
-    if (![id, produced, used, readAt, energyAt].every((x) => typeof x === "number") || !Array.isArray(power) || !Array.isArray(queue2)) return null;
+  var pack = (r) => [r.kind === "moon" ? 1 : 0, r.id, r.name, r.produced, r.used, r.damaged, Object.entries(r.power).map(([k, p]) => [k, ...p]), (r.lab ? 1 : 0) + (r.yard ? 2 : 0), r.readAt, r.energyAt, r.queue, r.landsAt ?? 0, r.old === "all" ? 2 : r.old ? 1 : 0, r.oldAt ?? 0, ...r.one?.length ? [r.one] : []];
+  function unpack(raw2) {
+    if (!Array.isArray(raw2)) return null;
+    const [kind, id, name, produced, used, damaged3, power, flags, readAt, energyAt, queue3, landsAt, old, oldAt, one3] = raw2;
+    if (![id, produced, used, readAt, energyAt].every((x) => typeof x === "number") || !Array.isArray(power) || !Array.isArray(queue3)) return null;
     return {
       kind: kind ? "moon" : "planet",
       id,
       name: String(name ?? ""),
       produced,
       used,
-      damaged: typeof damaged2 === "number" ? damaged2 : null,
+      damaged: typeof damaged3 === "number" ? damaged3 : null,
       power: Object.fromEntries(power.filter(Array.isArray).map(([k, ...p]) => [String(k), p])),
       lab: !!(flags & 1),
       yard: !!(flags & 2),
       readAt,
       energyAt,
-      queue: queue2.map(String),
+      queue: queue3.map(String),
+      ...Array.isArray(one3) ? { one: one3.map(String) } : {},
       ...landsAt ? { landsAt } : {},
       ...old ? { old: old === 2 ? "all" : "energy", oldAt: Number(oldAt) || 0 } : {}
     };
   }
   function join(a, b) {
-    const full = b.readAt > a.readAt || b.readAt === a.readAt && (b.oldAt ?? 0) > (a.oldAt ?? 0) ? b : a;
+    const full3 = b.readAt > a.readAt || b.readAt === a.readAt && (b.oldAt ?? 0) > (a.oldAt ?? 0) ? b : a;
     const energy = b.energyAt > a.energyAt ? b : a;
-    const out = { ...full, produced: energy.produced, used: energy.used, energyAt: energy.energyAt };
+    const out = { ...full3, produced: energy.produced, used: energy.used, energyAt: energy.energyAt };
     delete out.old;
     delete out.oldAt;
     for (const x of [a, b]) if (x.old && x.oldAt > (x.old === "all" ? out.readAt : out.energyAt)) {
@@ -168,29 +172,29 @@ const NLC_VERSION = "1.0.1";
       this.d.changed();
     }
     /** The computer's clock was ahead and has been put right: a time still to come says nothing about how new a row is. */
-    inTime(row2) {
+    inTime(row4) {
       const latest2 = this.d.now() + 6e4;
-      if (row2.readAt > latest2) row2.readAt = 0;
-      if (row2.energyAt > latest2) row2.energyAt = 0;
-      if (row2.oldAt !== void 0 && row2.oldAt > latest2) row2.oldAt = this.d.now();
+      if (row4.readAt > latest2) row4.readAt = 0;
+      if (row4.energyAt > latest2) row4.energyAt = 0;
+      if (row4.oldAt !== void 0 && row4.oldAt > latest2) row4.oldAt = this.d.now();
     }
     clockBack() {
       for (const r of this.rows.values()) this.inTime(r);
       this.save();
     }
     /** Joins the saved rows with ours, so two tabs can't undo each other. Places the player no longer has are left out. */
-    take(raw) {
-      const rows = raw?.rows;
+    take(raw2) {
+      const rows = raw2?.rows;
       if (!Array.isArray(rows)) return;
       const known = new Set(this.places().map((p) => key(p.kind, p.id)));
       for (const packed of rows) {
-        const row2 = unpack(packed);
-        if (!row2) continue;
-        this.inTime(row2);
-        const k = key(row2.kind, row2.id);
+        const row4 = unpack(packed);
+        if (!row4) continue;
+        this.inTime(row4);
+        const k = key(row4.kind, row4.id);
         const mine = this.rows.get(k);
-        if (mine) this.rows.set(k, join(mine, row2));
-        else if (!known.size || known.has(k)) this.rows.set(k, row2);
+        if (mine) this.rows.set(k, join(mine, row4));
+        else if (!known.size || known.has(k)) this.rows.set(k, row4);
       }
     }
     save() {
@@ -217,31 +221,33 @@ const NLC_VERSION = "1.0.1";
     fill(p, at, sure) {
       const k = key(p.kind, p.id);
       const held = this.rows.get(k);
-      const full = p.damaged !== void 0 && p.power !== void 0;
-      if (!full && !held) return;
+      const full3 = p.damaged !== void 0 && p.power !== void 0;
+      if (!full3 && !held) return;
       const places = this.places();
       if (!held && places.length && !places.some((x) => key(x.kind, x.id) === k)) return;
       if (held?.old && sure < held.oldAt) return;
-      const row2 = held ? { ...held } : { kind: p.kind, id: p.id, name: "", produced: 0, used: 0, damaged: null, power: {}, lab: false, yard: false, readAt: 0, energyAt: 0, queue: this.queueNow(p.kind, p.id) };
-      if (p.name) row2.name = p.name;
-      if (at >= row2.energyAt) {
-        row2.produced = p.produced;
-        row2.used = p.used;
-        row2.energyAt = at;
+      const row4 = held ? { ...held } : { kind: p.kind, id: p.id, name: "", produced: 0, used: 0, damaged: null, power: {}, lab: false, yard: false, readAt: 0, energyAt: 0, queue: this.queueNow(p.kind, p.id) };
+      if (p.name) row4.name = p.name;
+      if (at >= row4.energyAt) {
+        row4.produced = p.produced;
+        row4.used = p.used;
+        row4.energyAt = at;
       }
-      if (full && at >= row2.readAt) {
-        row2.damaged = p.damaged;
-        row2.power = p.power;
-        row2.lab = !!p.lab;
-        row2.yard = !!p.yard;
-        row2.readAt = at;
-        if (row2.landsAt !== void 0 && this.d.serverNow() > row2.landsAt) delete row2.landsAt;
+      if (full3 && at >= row4.readAt) {
+        row4.damaged = p.damaged;
+        row4.power = p.power;
+        row4.lab = !!p.lab;
+        row4.yard = !!p.yard;
+        if (p.one?.length) row4.one = p.one;
+        else delete row4.one;
+        row4.readAt = at;
+        if (row4.landsAt !== void 0 && this.d.serverNow() > row4.landsAt) delete row4.landsAt;
       }
-      if (row2.old && (full || row2.old === "energy")) {
-        delete row2.old;
-        delete row2.oldAt;
+      if (row4.old && (full3 || row4.old === "energy")) {
+        delete row4.old;
+        delete row4.oldAt;
       }
-      this.rows.set(k, row2);
+      this.rows.set(k, row4);
       this.save();
       this.d.changed();
     }
@@ -261,30 +267,30 @@ const NLC_VERSION = "1.0.1";
       const have = new Set(now.map((p) => key(p.kind, p.id)));
       for (const k of this.rows.keys()) if (!have.has(k)) this.rows.delete(k);
       for (const p of now) {
-        const row2 = this.rows.get(key(p.kind, p.id));
-        if (!row2) {
+        const row4 = this.rows.get(key(p.kind, p.id));
+        if (!row4) {
           this.onData(`place:${p.kind}:${p.id}`);
           continue;
         }
-        if (p.name) row2.name = p.name;
-        const gone = row2.queue.filter((q) => !p.queue.includes(q)).map((q) => q.split(">")[0]);
-        if (gone.length) this.mark(row2, gone.some((k) => row2.power[k] || k === "research_lab" || k.includes("shipyard")) ? "all" : "energy", this.d.now());
-        row2.queue = p.queue;
+        if (p.name) row4.name = p.name;
+        const gone = row4.queue.filter((q) => !p.queue.includes(q)).map((q) => q.split(">")[0]);
+        if (gone.length) this.mark(row4, gone.some((k) => row4.power[k] || row4.one?.includes(k) || k === "research_lab" || k.includes("shipyard")) ? "all" : "energy", this.d.now());
+        row4.queue = p.queue;
       }
       this.save();
       this.check();
     }
     incoming() {
       for (const f of this.d.store.data("incoming") ?? []) {
-        const row2 = this.rows.get(key(f.kind || "planet", f.id));
-        if (row2 && f.at > this.d.serverNow()) row2.landsAt = Math.max(row2.landsAt ?? 0, f.at);
+        const row4 = this.rows.get(key(f.kind || "planet", f.id));
+        if (row4 && f.at > this.d.serverNow()) row4.landsAt = Math.max(row4.landsAt ?? 0, f.at);
       }
       this.save();
     }
-    mark(row2, what, at) {
-      if ((what === "all" ? row2.readAt : row2.energyAt) > at + CACHE_GUARD_MS) return;
-      row2.old = row2.old === "all" ? "all" : what;
-      row2.oldAt = Math.max(row2.oldAt ?? 0, at);
+    mark(row4, what, at) {
+      if ((what === "all" ? row4.readAt : row4.energyAt) > at + CACHE_GUARD_MS) return;
+      row4.old = row4.old === "all" ? "all" : what;
+      row4.oldAt = Math.max(row4.oldAt ?? 0, at);
     }
     /** Marks rows as out of date since `at`: all of them, or one. */
     markOld(what, at, kind, id) {
@@ -298,29 +304,29 @@ const NLC_VERSION = "1.0.1";
       const now = this.d.now();
       let landed = false;
       for (const p of this.places()) {
-        const row2 = this.rows.get(key(p.kind, p.id));
-        const full = `place:${p.kind}:${p.id}`;
+        const row4 = this.rows.get(key(p.kind, p.id));
+        const full3 = `place:${p.kind}:${p.id}`;
         const path = `${p.kind}s/${p.id}`;
-        if (!row2) {
-          this.d.want(full, path, "table", 1);
+        if (!row4) {
+          this.d.want(full3, path, "table", 1);
           continue;
         }
-        if (row2.landsAt !== void 0 && this.d.serverNow() > row2.landsAt + 5e3) {
-          delete row2.landsAt;
-          this.mark(row2, "all", now);
+        if (row4.landsAt !== void 0 && this.d.serverNow() > row4.landsAt + 5e3) {
+          delete row4.landsAt;
+          this.mark(row4, "all", now);
           landed = true;
         }
-        if (row2.old === "all") this.d.want(full, path, "table", row2.oldAt);
-        else if (row2.old === "energy") {
-          if (p.kind === "planet") this.d.want(`energy:planet:${p.id}`, `${path}/resource-snapshot?verifyProduction=1`, "table", row2.oldAt);
-          else this.d.want(full, path, "table", row2.oldAt);
-        } else if (now - row2.readAt > (p.kind === "moon" ? MOON_SAFETY_MS : SAFETY_MS)) this.d.want(full, path, "check", row2.readAt + 1);
+        if (row4.old === "all") this.d.want(full3, path, "table", row4.oldAt);
+        else if (row4.old === "energy") {
+          if (p.kind === "planet") this.d.want(`energy:planet:${p.id}`, `${path}/resource-snapshot?verifyProduction=1`, "table", row4.oldAt);
+          else this.d.want(full3, path, "table", row4.oldAt);
+        } else if (now - row4.readAt > (p.kind === "moon" ? MOON_SAFETY_MS : SAFETY_MS)) this.d.want(full3, path, "check", row4.readAt + 1);
       }
       if (landed) this.save();
     }
     /** The energy building with this id, if it is one. */
-    energyBuilding(kind, id, building) {
-      for (const [k, p] of Object.entries(this.rows.get(key(kind, id))?.power ?? {})) if (p[2] === building) return { key: k, level: p[0] };
+    energyBuilding(kind, id, building2) {
+      for (const [k, p] of Object.entries(this.rows.get(key(kind, id))?.power ?? {})) if (p[2] === building2) return { key: k, level: p[0] };
       return void 0;
     }
     /** The player just queued a repair here. The row is marked out of date next, and the full read that follows confirms it. */
@@ -335,14 +341,14 @@ const NLC_VERSION = "1.0.1";
       this.name = null;
     }
   };
-  function shortfall(row2, queue2) {
-    const gap = Math.round(row2.used - row2.produced);
+  function shortfall(row4, queue3) {
+    const gap = Math.round(row4.used - row4.produced);
     if (gap <= 0) return 0;
     let coming = 0;
-    const best = {};
-    for (const q of queue2) if (q.op !== "demolish" && q.op !== "repair") best[q.key] = Math.max(best[q.key] ?? 0, q.target);
-    for (const [k, target] of Object.entries(best)) {
-      const p = row2.power[k];
+    const best2 = {};
+    for (const q of queue3) if (q.op !== "demolish" && q.op !== "repair") best2[q.key] = Math.max(best2[q.key] ?? 0, q.target);
+    for (const [k, target] of Object.entries(best2)) {
+      const p = row4.power[k];
       if (p && target > p[0]) coming += (target - p[0]) * p[1];
     }
     return coming >= gap ? 0 : gap;
@@ -362,7 +368,7 @@ const NLC_VERSION = "1.0.1";
   var missions = (c) => c.store.data("missions")?.missions.filter((m) => !DONE.has(m.status));
   var ahead = (c, t) => t == null || t > c.now;
   var row = (c, kind, id) => c.rows[kind].find((r) => r.id === id);
-  var many = (n, one2, more = `${one2}s`) => `${n} ${n === 1 ? one2 : more}`;
+  var many = (n, one3, more = `${one3}s`) => `${n} ${n === 1 ? one3 : more}`;
   function fullOf(s, now) {
     const hours = Math.max(0, now - s.asOf) / HOUR;
     return Object.keys(s.cap).filter((r) => {
@@ -377,8 +383,8 @@ const NLC_VERSION = "1.0.1";
     if (kind === "outpost") for (const o of c.store.data("outposts") ?? []) names.set(o.id, o.name);
     return c.store.all(`stock:${kind}:`).flatMap(([, e]) => {
       const name = names.get(e.data.id);
-      const full = name === void 0 ? [] : fullOf(e.data, c.now);
-      return full.length ? [{ id: `${kind}${e.data.id}`, text: `Storage full: ${name}, ${full.map((r) => RES_NAME[r]).join(", ")}`, go: go2(e.data.id) }] : [];
+      const full3 = name === void 0 ? [] : fullOf(e.data, c.now);
+      return full3.length ? [{ id: `${kind}${e.data.id}`, text: `Storage full: ${name}, ${full3.map((r) => RES_NAME[r]).join(", ")}`, go: go2(e.data.id) }] : [];
     });
   }
   function damaged(c, maintenance) {
@@ -408,10 +414,10 @@ const NLC_VERSION = "1.0.1";
   function reports(c) {
     const u = c.store.data("unread");
     if (!u) return [];
-    return REPORT_LINES.flatMap(([kind, tab2, label, list2]) => {
+    return REPORT_LINES.flatMap(([kind, tab2, label, list3]) => {
       let ids;
-      if (list2) {
-        const held = c.store.data(list2);
+      if (list3) {
+        const held = c.store.data(list3);
         ids = u[kind] > 0 && held ? held.filter((r) => r.alert).map((r) => r.id) : [];
       } else ids = Array.from({ length: u[kind] }, (_, i) => i);
       return ids.map((i) => ({ id: `${kind}${i}`, text: label, group: label, go: fleet(tab2) }));
@@ -961,9 +967,6 @@ const NLC_VERSION = "1.0.1";
       }
       return send.call(this, body);
     };
-    X.open = ourOpen;
-    X.setRequestHeader = ourHeader;
-    X.send = ourSend;
     const gameFetch = win2.fetch;
     const ourFetch = function(input, init) {
       const req = typeof input === "object" && "url" in input ? input : null;
@@ -992,7 +995,6 @@ const NLC_VERSION = "1.0.1";
       });
       return p;
     };
-    win2.fetch = ourFetch;
     const GameSocket = win2.WebSocket;
     const OurSocket = new Proxy(GameSocket, {
       construct(target, args, newTarget) {
@@ -1008,8 +1010,7 @@ const NLC_VERSION = "1.0.1";
         return ws;
       }
     });
-    win2.WebSocket = OurSocket;
-    return () => {
+    const undo = () => {
       on = false;
       if (X.open === ourOpen) X.open = open;
       if (X.send === ourSend) X.send = send;
@@ -1017,6 +1018,17 @@ const NLC_VERSION = "1.0.1";
       if (win2.fetch === ourFetch) win2.fetch = gameFetch;
       if (win2.WebSocket === OurSocket) win2.WebSocket = GameSocket;
     };
+    try {
+      X.open = ourOpen;
+      X.setRequestHeader = ourHeader;
+      X.send = ourSend;
+      win2.fetch = ourFetch;
+      win2.WebSocket = OurSocket;
+    } catch (e) {
+      undo();
+      throw e;
+    }
+    return undo;
   }
 
   // src/net/reader.ts
@@ -1052,8 +1064,8 @@ const NLC_VERSION = "1.0.1";
   var HOUR2 = 36e5;
   var PRIORITY = { action: 0, start: 1, time: 2, event: 3, back: 4, table: 5, check: 6 };
   var forTable = (r) => PRIORITY[r] >= PRIORITY.table;
-  function readLogOf(raw) {
-    const r = raw;
+  function readLogOf(raw2) {
+    const r = raw2;
     const p = r?.pause;
     return {
       reads: Array.isArray(r?.reads) ? r.reads.filter((x) => Array.isArray(x) && typeof x[0] === "number" && typeof x[1] === "string") : [],
@@ -1148,7 +1160,7 @@ const NLC_VERSION = "1.0.1";
     }
     /** When the hour has room for a read with this reason. */
     hourReady(reason) {
-      const room = (times, most) => times.length < most ? 0 : times[times.length - most] + HOUR2;
+      const room = (times2, most) => times2.length < most ? 0 : times2[times2.length - most] + HOUR2;
       const all = this.log.reads.map((r) => r[0]);
       if (reason === "action") return room(all, LIMITS.perHour);
       const open = room(all, LIMITS.perHour - LIMITS.keptForActions);
@@ -1278,32 +1290,257 @@ const NLC_VERSION = "1.0.1";
   var RES = ["ore", "silicates", "hydrogen", "alloys", "cryoIce", "quantumDust", "plasmaCore", "bioExtract", "darkMatter", "antimatter"];
   var RARE = /* @__PURE__ */ new Set(["cryoIce", "quantumDust", "plasmaCore", "bioExtract", "darkMatter", "antimatter"]);
 
-  // src/data/routes.ts
-  var num = (v) => typeof v === "number" && Number.isFinite(v) ? v : Number(v) || 0;
+  // src/tables/shapes.ts
+  var num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+  var or = (v, d) => v === null || v === void 0 || !Number.isFinite(Number(v)) ? d : Number(v);
+  var str = (v) => v === null || v === void 0 ? "" : String(v);
+  var list = (v) => Array.isArray(v) ? v : [];
   var time = (v) => {
+    const t = typeof v === "string" ? Date.parse(v) : typeof v === "number" ? v : NaN;
+    return Number.isFinite(t) ? t : null;
+  };
+  var camel = (k) => k.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+  var resOf = (k) => {
+    const c = camel(str(k));
+    return RES.includes(c) ? c : null;
+  };
+  function amounts(o) {
+    const out = {};
+    if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) {
+      const r = resOf(k);
+      if (r && num(v) > 0) out[r] = num(v);
+    }
+    return out;
+  }
+  var four = (o, prefix) => amounts({ ore: o?.[`${prefix}Ore`], silicates: o?.[`${prefix}Silicates`], hydrogen: o?.[`${prefix}Hydrogen`], alloys: o?.[`${prefix}Alloys`] });
+  var need = (r) => ({ type: str(r?.type), key: str(r?.key), level: or(r?.level, 1), zones: list(r?.zones).map(str) });
+  var refund = (r) => r && typeof r === "object" ? { target: num(r.targetLevel), time: num(r.timeSeconds), back: amounts(r.refund) } : null;
+  function definition(d) {
+    const uses = [];
+    for (const n of ["", "2"]) {
+      const r = resOf(d[`consumptionResource${n}`]);
+      if (r && num(d[`consumptionPerLevel${n}`]) > 0) uses.push([r, num(d[`consumptionPerLevel${n}`])]);
+    }
+    return {
+      id: num(d.id),
+      key: str(d.key),
+      name: str(d.name),
+      text: str(d.description),
+      category: str(d.category),
+      maxLevel: num(d.maxLevel),
+      base: four(d, "baseCost"),
+      costFactor: or(d.costFactor, 1),
+      doubleAfter: num(d.costDoubleAfter),
+      highFactor: or(d.highLevelFactor, 1.5),
+      alloysFrom: or(d.alloysFromLevel, 1),
+      time: num(d.baseBuildTime),
+      timeFactor: or(d.buildTimeFactor, 1),
+      energy: num(d.energyPerLevel),
+      output: num(d.productionPerLevel),
+      outputRes: resOf(d.productionResource),
+      storage: num(d.storagePerLevel),
+      people: num(d.populationPerLevel),
+      uses,
+      needs: list(d.requirements).map(need),
+      met: d.requirementsMet !== false,
+      disabled: str(d.disabledReason)
+    };
+  }
+  function building(b) {
+    const levels = list(b.queueLevels).map((l) => ({ id: num(l.queueId), target: num(l.targetLevel), ends: time(l.endsAt), status: str(l.status) }));
+    const level = num(b.level);
+    return {
+      id: num(b.id),
+      def: definition(b.definition),
+      level,
+      next: or(b.nextLevel, level + 1),
+      upgrading: !!b.isUpgrading,
+      pending: b.queueStatus === "pending" || levels.some((l) => l.status === "pending"),
+      repairing: b.queueKind === "repair" || ["pending", "in_progress", "paused"].includes(str(b.repairQueueStatus)) || !!b.defenseRepair,
+      hitByPlayer: !!b.pvpEconomicDamagedAt,
+      paused: !!b.pvpUpgradePaused,
+      arc: !!b.arkLocked,
+      damage: num(b.damagePercent),
+      started: time(b.upgradeStartedAt),
+      levels,
+      workers: num(b.assignedWorkers),
+      cost: b.previewUpgradeCost ? amounts(b.previewUpgradeCost) : null,
+      time: b.previewBuildTimeSeconds == null ? null : num(b.previewBuildTimeSeconds),
+      one: refund(b.demolishPreview?.oneLevel),
+      all: refund(b.demolishPreview?.allLevels)
+    };
+  }
+  function pickPlanet(j) {
+    const p = j?.planet;
+    const all = j?.buildings ?? p?.buildings;
+    if (!p || !Array.isArray(all) || !all.some((b) => b?.definition?.id != null)) return null;
+    const buildings = all.filter((b) => b?.definition?.id != null).map(building);
+    const e = j.resourceSnapshot?.energy;
+    const makes = {};
+    for (const [k, v] of Object.entries(j.productionBreakdown?.breakdown ?? {})) {
+      const r = resOf(k);
+      if (r && v) makes[r] = { gross: num(v.gross), base: num(v.base) };
+    }
+    const power = {};
+    for (const [k, v] of Object.entries(j.productionBreakdown?.energyProducers ?? {})) if (v) power[num(v.id ?? v.buildingId ?? k)] = { raw: num(v.rawBase), final: num(v.final) };
+    const population = Math.floor(num(p.population));
+    return {
+      id: num(p.id),
+      name: str(p.name),
+      type: str(p.planetType),
+      zone: str(j.systemInfo?.securityZone ?? j.productionBreakdown?.securityZone ?? p.securityZone),
+      used: or(p.usedBuildingSlots ?? j.usedBuildingSlots, 0),
+      max: or(p.maxBuildingSlots ?? j.maxBuildingSlots, 0),
+      queued: num(j.buildQueueCount ?? p.buildQueueCount),
+      queueMax: or(j.buildQueueMax ?? p.buildQueueMax, 1),
+      speed: or(j.buildSpeedMult ?? p.buildSpeedMult, 1),
+      population,
+      free: Math.max(0, population - buildings.reduce((n, b) => n + b.workers, 0)),
+      energy: Math.round(num(e?.produced ?? p.energyProduced) - num(e?.consumed ?? p.energyConsumed)),
+      makes,
+      power,
+      buildings
+    };
+  }
+  var order = (o) => ({
+    id: num(o.id),
+    key: str(o.shipKey ?? o.key),
+    name: str(o.shipName ?? o.name ?? o.shipKey),
+    quantity: or(o.quantity, 1),
+    done: num(o.completed),
+    status: str(o.status),
+    kind: o.isRepair ? "repair" : str(o.operation) || "build",
+    starts: time(o.startsAt),
+    ends: time(o.endsAt),
+    units: num(o.progressUnits),
+    at: time(o.progressAt)
+  });
+  function ship(s) {
+    return {
+      id: num(s.id),
+      key: str(s.key),
+      name: str(s.name),
+      text: str(s.description),
+      group: str(s.shipClass),
+      size: str(s.shipSize) || "small",
+      order: num(s.sortOrder),
+      cost: { ...four(s, "cost"), ...amounts(s.rareCosts) },
+      time: num(s.buildTime),
+      crew: num(s.populationCost),
+      hp: num(s.effectiveHp ?? s.hp),
+      shield: num(s.effectiveShieldHp ?? s.shieldHp),
+      attack: num(s.effectiveAttack ?? s.attack),
+      speed: num(s.displaySpeed ?? s.effectiveSpeed ?? s.speed),
+      cargo: num(s.effectiveCargoCapacity ?? s.cargoCapacity),
+      weapon: str(s.weaponType),
+      armor: str(s.armorType),
+      open: s.available !== false,
+      yardMet: s.shipyardMet !== false,
+      researchMet: s.researchMet !== false,
+      yardLevel: num(s.requiredShipyardLevel),
+      yardName: str(s.shipyardName),
+      needNames: list(s.requirementNames).map((n) => str(n?.name ?? n)),
+      repair: amounts(s.repairCostPerUnit)
+    };
+  }
+  function pickYard(j) {
+    if (!Array.isArray(j?.ships)) return null;
+    const lane = j.repairShipLane ?? {};
+    return {
+      ships: j.ships.map(ship),
+      light: list(j.planetaryQueueAll).map(order),
+      heavy: list(j.orbitalQueueAll).map(order),
+      lane: list(j.repairShipQueueAll).map(order),
+      max: or(j.maxQueueSize, 1),
+      speed: [or(j.shipSpeedMult, 1), or(j.orbitalShipSpeedMult, 1)],
+      repairSpeed: [or(j.shipRepairSpeedMult, 1), or(j.orbitalShipRepairSpeedMult, 1)],
+      scrapSpeed: [or(j.shipScrapSpeedMult, 1), or(j.orbitalShipScrapSpeedMult, 1)],
+      repairOpen: [!!j.shipyardRepairOpen?.planetary, !!j.shipyardRepairOpen?.orbital],
+      repairShips: { free: num(lane.freeShips), busy: !!lane.busy, queued: num(lane.queued), max: or(lane.maxQueueSize, 1) }
+    };
+  }
+  function pickHere(j) {
+    if (!Array.isArray(j?.fleet)) return null;
+    return { ships: j.fleet.map((f) => ({ id: num(f.shipDefId ?? f.definition?.id), key: str(f.definition?.key ?? f.shipKey), name: str(f.definition?.name ?? f.shipName), quantity: num(f.quantity), damaged: num(f.damagedQuantity) })) };
+  }
+  var running = (r) => ({ id: num(r.id), key: str(r.key), name: str(r.name), status: str(r.status), pause: str(r.pauseReason), starts: time(r.startsAt), ends: time(r.endsAt), planet: num(r.planetId), planetName: str(r.planetName) });
+  function pickResearch(j) {
+    if (!Array.isArray(j?.research) || !j.research.some((r) => r?.id != null)) return null;
+    const active = list(j.activeResearches).length ? list(j.activeResearches) : j.activeResearch ? [j.activeResearch] : [];
+    return {
+      techs: j.research.filter((r) => r?.id != null).map((r) => ({
+        id: num(r.id),
+        key: str(r.key),
+        name: str(r.name),
+        text: str(r.description),
+        era: num(r.era),
+        branch: str(r.branch),
+        maxLevel: or(r.maxLevel, 1),
+        lab: num(r.requiredLabLevel),
+        needs: list(r.requirements).map(need),
+        status: str(r.status),
+        eraOpen: r.eraUnlocked !== false,
+        level: num(r.level),
+        effects: list(r.effects).map((e) => ({ type: str(e.type), value: num(e.value), resource: str(e.resource), building: str(e.buildingKey), ship: str(e.shipKey), feature: str(e.feature), slots: num(e.slots) })),
+        done: r.status === "completed" && (!!r.isMaxed || or(r.maxLevel, 1) <= 1),
+        cost: { ...four(r, "nextCost"), ...amounts(r.nextRareCosts) },
+        time: num(r.nextResearchTime)
+      })),
+      running: active.map(running),
+      arcHidden: !!j.s0RiftClosed,
+      speed: or(j.researchSpeedMult, 1),
+      fragBonus: num(j.precursorFragmentEffectBonus),
+      fragMult: num(j.precursorFragmentEffectMultiplierBonus)
+    };
+  }
+  function pickJobs(j) {
+    if (!Array.isArray(j?.jobs)) return null;
+    return {
+      alliance: !!j.inAlliance,
+      jobs: j.jobs.map((x) => ({
+        building: x.kind === "building" ? num(x.buildingDefId) : null,
+        planet: x.planetId == null ? null : num(x.planetId),
+        research: x.kind === "research" ? num(x.researchDefId) : null,
+        asked: !!x.requested,
+        coming: num(x.brigadesInFlight),
+        there: num(x.brigadesOnSite),
+        full: !!x.capReached,
+        saved: num(x.reducedMs)
+      }))
+    };
+  }
+
+  // src/data/routes.ts
+  var num2 = (v) => typeof v === "number" && Number.isFinite(v) ? v : Number(v) || 0;
+  var time2 = (v) => {
     if (typeof v !== "string" && typeof v !== "number") return void 0;
     const t = typeof v === "number" ? v : Date.parse(v);
     return Number.isFinite(t) ? t : void 0;
   };
-  var list = (v) => Array.isArray(v) ? v : [];
-  var camel = (k) => k.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+  var list2 = (v) => Array.isArray(v) ? v : [];
+  var full = (what, id, data) => data ? [{ key: `full:${what}:${id}`, data }] : [];
+  var ONE_PER_EMPIRE = /* @__PURE__ */ new Set(["molecular_assembler", "dyson_sphere", "quantum_nexus"]);
+  var camel2 = (k) => k.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
   var one = (name, data, serverAt) => [{ key: name, data, ...serverAt !== void 0 ? { serverAt } : {} }];
   function queue(single, many2, used) {
-    const rows = list(many2).length ? list(many2) : single ? [single] : [];
+    const rows = list2(many2).length ? list2(many2) : single ? [single] : [];
     return {
-      items: rows.map((r) => ({ key: String(r?.key ?? ""), target: num(r?.targetLevel), ends: time(r?.endsAt) ?? null, op: String(r?.operation ?? "") })),
-      used: num(used?.used)
+      items: rows.map((r) => ({ key: String(r?.key ?? ""), target: num2(r?.targetLevel), ends: time2(r?.endsAt) ?? null, op: String(r?.operation ?? "") })),
+      used: num2(used?.used)
     };
   }
   function colony(p) {
     return {
-      id: num(p.planetId),
+      id: num2(p.planetId),
       name: String(p.planetName ?? ""),
       build: queue(p.buildingQueue, p.buildingQueues, p.buildQueue),
       yard: queue(p.shipyardQueue, p.shipyardQueues, null),
-      ..."research" in p ? { researchEnds: p.research ? time(p.research.endsAt) ?? Number.MAX_SAFE_INTEGER : null } : {},
-      moons: list(p.moons).map((m) => ({
-        id: num(m.id),
+      ..."research" in p ? { researchEnds: p.research ? time2(p.research.endsAt) ?? Number.MAX_SAFE_INTEGER : null } : {},
+      moons: list2(p.moons).map((m) => ({
+        id: num2(m.id),
         name: String(m.name ?? ""),
         build: queue(m.buildingQueue, m.buildingQueues, m.buildQueue),
         yard: queue(m.shipyardQueue, m.shipyardQueues, null)
@@ -1312,30 +1549,30 @@ const NLC_VERSION = "1.0.1";
   }
   function snapshotPieces(json) {
     const out = [];
-    for (const s of [json?.resourceSnapshot, ...list(json?.resourceSnapshots)]) {
+    for (const s of [json?.resourceSnapshot, ...list2(json?.resourceSnapshots)]) {
       const kind = s?.locationType;
       if (!s || !s.resources || !s.storage || kind !== "planet" && kind !== "moon" && kind !== "outpost") continue;
-      const serverAt = time(s.serverNow);
-      const asOf = time(s.resourcesUpdatedAt) ?? serverAt;
+      const serverAt = time2(s.serverNow);
+      const asOf = time2(s.resourcesUpdatedAt) ?? serverAt;
       if (asOf === void 0) continue;
-      const mult = s.productionMultiplier == null ? 1 : Math.max(0, num(s.productionMultiplier));
-      const stock = { kind, id: num(s.locationId), asOf, amount: {}, rate: {}, cap: {} };
+      const mult = s.productionMultiplier == null ? 1 : Math.max(0, num2(s.productionMultiplier));
+      const stock = { kind, id: num2(s.locationId), asOf, amount: {}, rate: {}, cap: {} };
       for (const r of RES) {
         if (s.resources[r] == null) continue;
-        stock.amount[r] = num(s.resources[r]);
-        stock.rate[r] = num(s.productionRates?.[r]) * mult;
+        stock.amount[r] = num2(s.resources[r]);
+        stock.rate[r] = num2(s.productionRates?.[r]) * mult;
         const cap = s.storage[r] ?? (RARE.has(r) ? s.storage.rare : void 0);
-        if (cap != null) stock.cap[r] = num(cap);
+        if (cap != null) stock.cap[r] = num2(cap);
       }
-      out.push({ key: `stock:${kind}:${stock.id}`, data: stock, ...serverAt !== void 0 ? { serverAt } : {}, ...s.revision != null ? { revision: num(s.revision) } : {} });
+      out.push({ key: `stock:${kind}:${stock.id}`, data: stock, ...serverAt !== void 0 ? { serverAt } : {}, ...s.revision != null ? { revision: num2(s.revision) } : {} });
     }
     return out;
   }
   function energyPiece(json) {
     const s = json?.resourceSnapshot;
     if (!s?.energy || s.locationType !== "planet" && s.locationType !== "moon") return [];
-    const serverAt = time(s.serverNow);
-    const d = { kind: s.locationType, id: num(s.locationId), produced: num(s.energy.produced), used: num(s.energy.consumed) };
+    const serverAt = time2(s.serverNow);
+    const d = { kind: s.locationType, id: num2(s.locationId), produced: num2(s.energy.produced), used: num2(s.energy.consumed) };
     return [{ key: `energy:${d.kind}:${d.id}`, data: d, ...serverAt !== void 0 ? { serverAt } : {} }];
   }
   function placePieces(json, kind, id) {
@@ -1345,43 +1582,45 @@ const NLC_VERSION = "1.0.1";
     const e = json?.resourceSnapshot?.energy;
     if (!e && p.energyProduced == null) return [];
     const power = {};
-    let damaged2 = 0;
+    let damaged3 = 0;
     let lab = false;
     let yard = false;
+    const only = [];
     for (const b of list_) {
       const def = b.definition ?? b;
-      if (num(b.level) > 0) {
+      if (ONE_PER_EMPIRE.has(def.key) && (num2(b.level) > 0 || b.isUpgrading || list2(b.queueLevels).length)) only.push(def.key);
+      if (num2(b.level) > 0) {
         const k = String(def.key ?? b.key ?? b.buildingKey);
         if (k === "research_lab") lab = true;
         if (/shipyard/.test(k)) yard = true;
       }
-      const per = num(def.energyPerLevel ?? b.energyPerLevel);
-      if (per > 0) power[String(def.key ?? b.key ?? b.buildingKey)] = [num(b.level), per, num(b.id)];
+      const per = num2(def.energyPerLevel ?? b.energyPerLevel);
+      if (per > 0) power[String(def.key ?? b.key ?? b.buildingKey)] = [num2(b.level), per, num2(b.definition?.id ?? b.id)];
       const repairing = ["pending", "in_progress", "paused"].includes(String(b.repairQueueStatus)) || b.queueKind === "repair" || !!b.defenseRepair;
-      if (num(b.damagePercent) > 0 && !repairing && !b.isUpgrading) damaged2++;
+      if (num2(b.damagePercent) > 0 && !repairing && !b.isUpgrading) damaged3++;
     }
-    const d = { kind, id, name: String(p.name ?? ""), produced: num(e?.produced ?? p.energyProduced), used: num(e?.consumed ?? p.energyConsumed), damaged: damaged2, power, lab, yard };
-    const serverAt = time(json?.resourceSnapshot?.serverNow);
+    const d = { kind, id, name: String(p.name ?? ""), produced: num2(e?.produced ?? p.energyProduced), used: num2(e?.consumed ?? p.energyConsumed), damaged: damaged3, power, lab, yard, one: only };
+    const serverAt = time2(json?.resourceSnapshot?.serverNow);
     return [{ key: `place:${kind}:${id}`, data: d, ...serverAt !== void 0 ? { serverAt } : {} }];
   }
-  function empireStock(kind, row2, asOf) {
-    const mult = row2.productionMultiplier == null ? 1 : Math.max(0, num(row2.productionMultiplier));
-    const stock = { kind, id: num(row2.id), name: String(row2.name ?? ""), asOf, amount: {}, rate: {}, cap: {} };
+  function empireStock(kind, row4, asOf) {
+    const mult = row4.productionMultiplier == null ? 1 : Math.max(0, num2(row4.productionMultiplier));
+    const stock = { kind, id: num2(row4.id), name: String(row4.name ?? ""), asOf, amount: {}, rate: {}, cap: {} };
     for (const r of RES) {
-      if (row2[r] == null) continue;
-      stock.amount[r] = num(row2[r]);
-      stock.rate[r] = num(row2[`${r}Rate`]) * mult;
-      const cap = RARE.has(r) ? row2.rareResourceStorage ?? row2.rareStorage : row2[`${r}Storage`] ?? row2.storage ?? row2.basicStorage;
-      if (cap != null) stock.cap[r] = num(cap);
+      if (row4[r] == null) continue;
+      stock.amount[r] = num2(row4[r]);
+      stock.rate[r] = num2(row4[`${r}Rate`]) * mult;
+      const cap = RARE.has(r) ? row4.rareResourceStorage ?? row4.rareStorage : row4[`${r}Storage`] ?? row4.storage ?? row4.basicStorage;
+      if (cap != null) stock.cap[r] = num2(cap);
     }
     return { key: `stock:${kind}:${stock.id}`, data: stock, serverAt: asOf };
   }
   function anyLoss(v) {
-    if (Array.isArray(v)) return v.some((r) => r && typeof r === "object" ? num(r.lost ?? r.destroyed ?? r.quantity ?? 1) > 0 : !!r);
-    if (v && typeof v === "object") return Object.entries(v).some(([k, x]) => !k.startsWith("_") && num(x) > 0);
+    if (Array.isArray(v)) return v.some((r) => r && typeof r === "object" ? num2(r.lost ?? r.destroyed ?? r.quantity ?? 1) > 0 : !!r);
+    if (v && typeof v === "object") return Object.entries(v).some(([k, x]) => !k.startsWith("_") && num2(x) > 0);
     return false;
   }
-  var reports2 = (alert, when = () => true) => (json, name) => one(name, list(json?.reports).filter((r) => !r.isRead && when(r)).map((r) => ({ id: num(r.id), alert: alert(r) })));
+  var reports2 = (alert, when2 = () => true) => (json, name) => one(name, list2(json?.reports).filter((r) => !r.isRead && when2(r)).map((r) => ({ id: num2(r.id), alert: alert(r) })));
   var surveyReports = reports2((r) => anyLoss(r.shipsLost));
   var pirateReports = reports2((r) => r.outcome != null && r.outcome !== "attacker_won" || anyLoss(r.attackerLosses) || anyLoss(r.shipsLost) || anyLoss(r.cargoLost) || anyLoss(r.cargoStolen));
   var miningReports = reports2((r) => r.reportType !== "delivery" && (r.combatOutcome != null && r.combatOutcome !== "defender_won" || anyLoss(r.shipsLost) || anyLoss(r.cargoStolen)));
@@ -1390,8 +1629,8 @@ const NLC_VERSION = "1.0.1";
     const v = j?.vessel;
     return {
       ...v && typeof v === "object" ? {
-        perks: num(v.unspentTalentPoints),
-        slots: 1 + Math.floor(num(v.level)),
+        perks: num2(v.unspentTalentPoints),
+        slots: 1 + Math.floor(num2(v.level)),
         idle: v.status === "ready" && !v.assignedMissionId && !v.travelEndsAt && !v.recoveryEndsAt
       } : {},
       ...Array.isArray(j?.modules) ? { filled: j.modules.filter((m) => /^crew_[1-9]\d*$/.test(String(m.slot)) && m.equipped).length } : {}
@@ -1400,7 +1639,7 @@ const NLC_VERSION = "1.0.1";
   var ROUTES = [
     { name: "me", path: /^auth\/me$/, read: "auth/me", pick: (j) => {
       const u = j?.user ?? j;
-      return u?.id == null ? [] : one("me", { id: num(u.id), commandCenter: u.commandCenterActive !== false });
+      return u?.id == null ? [] : one("me", { id: num2(u.id), commandCenter: u.commandCenterActive !== false });
     } },
     {
       name: "activity",
@@ -1413,13 +1652,13 @@ const NLC_VERSION = "1.0.1";
       path: /^command-center\/empire-resources$/,
       read: "command-center/empire-resources",
       pick: (j) => {
-        const at = time(j?.serverNow);
+        const at = time2(j?.serverNow);
         if (at === void 0) return [];
         return [
           ...one("empire", true, at),
-          ...list(j.planets).map((r) => empireStock("planet", r, at)),
-          ...list(j.moons).map((r) => empireStock("moon", r, at)),
-          ...list(j.outposts).map((r) => empireStock("outpost", r, at))
+          ...list2(j.planets).map((r) => empireStock("planet", r, at)),
+          ...list2(j.moons).map((r) => empireStock("moon", r, at)),
+          ...list2(j.outposts).map((r) => empireStock("outpost", r, at))
         ];
       }
     },
@@ -1429,10 +1668,10 @@ const NLC_VERSION = "1.0.1";
       read: "command-center/fleet-overview",
       pick: (j) => Array.isArray(j?.locations) ? one("ships", j.locations.map((l) => ({
         kind: String(l.type),
-        id: num(l.id),
+        id: num2(l.id),
         name: String(l.name ?? ""),
-        ships: list(l.ships).map((s) => ({ key: String(s.shipKey), def: num(s.shipDefId), name: String(s.shipName ?? s.shipKey), qty: num(s.quantity), damaged: num(s.damagedQuantity) }))
-      })), time(j.generatedAt)) : []
+        ships: list2(l.ships).map((s) => ({ key: String(s.shipKey), def: num2(s.shipDefId), name: String(s.shipName ?? s.shipKey), qty: num2(s.quantity), damaged: num2(s.damagedQuantity) }))
+      })), time2(j.generatedAt)) : []
     },
     {
       name: "missions",
@@ -1441,23 +1680,23 @@ const NLC_VERSION = "1.0.1";
       pick: (j) => {
         if (!Array.isArray(j?.missions)) return [];
         const data = {
-          maxSlots: num(j.maxFleetSlots),
+          maxSlots: num2(j.maxFleetSlots),
           missions: j.missions.map((m) => {
             const p = m.raidParams ?? {};
             const out = {
-              id: num(m.id),
+              id: num2(m.id),
               type: String(m.missionType),
               status: String(m.status),
               route: m.logisticsRouteId != null,
-              ships: list(m.fleetComposition).map((s) => ({ key: String(s.shipKey ?? ""), qty: num(s.quantity) }))
+              ships: list2(m.fleetComposition).map((s) => ({ key: String(s.shipKey ?? ""), qty: num2(s.quantity) }))
             };
-            if (p.campId != null) out.camp = num(p.campId);
-            if (p.reportId != null) out.report = num(p.reportId);
-            if (p.debrisId != null) out.debris = num(p.debrisId);
-            if (p.wormholeId != null) out.wormhole = num(p.wormholeId);
-            const a = time(m.arrivesAt);
+            if (p.campId != null) out.camp = num2(p.campId);
+            if (p.reportId != null) out.report = num2(p.reportId);
+            if (p.debrisId != null) out.debris = num2(p.debrisId);
+            if (p.wormholeId != null) out.wormhole = num2(p.wormholeId);
+            const a = time2(m.arrivesAt);
             if (a !== void 0) out.arrivesAt = a;
-            const r = time(m.returnArrivesAt);
+            const r = time2(m.returnArrivesAt);
             if (r !== void 0) out.returnsAt = r;
             return out;
           })
@@ -1470,35 +1709,40 @@ const NLC_VERSION = "1.0.1";
       path: /^outposts$/,
       read: "outposts",
       pick: (j) => Array.isArray(j?.outposts) ? [...one("outposts", j.outposts.map((o) => ({
-        id: num(o.id),
+        id: num2(o.id),
         name: String(o.name ?? ""),
-        level: num(o.level),
+        level: num2(o.level),
         busy: !!o.isConstructing || o.constructionType != null,
         moving: !!o.isRelocating,
         drifting: !!o.isDrifting,
-        remaining: o.asteroidField ? num(o.asteroidField.remainingResources) : null,
-        ore: num(o.ore),
-        silicates: num(o.silicates),
-        buildings: Object.fromEntries(list(o.buildings).map((b) => [String(b.buildingKey), num(b.level)]))
+        remaining: o.asteroidField ? num2(o.asteroidField.remainingResources) : null,
+        ore: num2(o.ore),
+        silicates: num2(o.silicates),
+        buildings: Object.fromEntries(list2(o.buildings).map((b) => [String(b.buildingKey), num2(b.level)]))
       }))), ...snapshotPieces(j)] : []
     },
-    { name: "planet", path: /^planets\/(\d+)$/, pick: (j, m) => [...snapshotPieces(j), ...energyPiece(j), ...placePieces(j, "planet", num(m[1]))] },
-    { name: "planetSmall", path: /^planets\/(\d+)\/(?:resource-snapshot|fleet)$/, pick: (j) => [...snapshotPieces(j), ...energyPiece(j)] },
-    { name: "moon", path: /^moons\/(\d+)$/, pick: (j, m) => [...snapshotPieces(j), ...energyPiece(j), ...placePieces(j, "moon", num(m[1]))] },
+    { name: "planet", path: /^planets\/(\d+)$/, pick: (j, m) => [...snapshotPieces(j), ...energyPiece(j), ...placePieces(j, "planet", num2(m[1])), ...full("planet", num2(m[1]), pickPlanet(j))] },
+    { name: "planetSmall", path: /^planets\/(\d+)\/(resource-snapshot|fleet)$/, pick: (j, m) => [...snapshotPieces(j), ...energyPiece(j), ...m[2] === "fleet" ? full("fleet", num2(m[1]), pickHere(j)) : []] },
+    { name: "yard", path: /^planets\/(\d+)\/shipyard$/, pick: (j, m) => full("yard", num2(m[1]), pickYard(j)) },
+    { name: "jobs", path: /^ally-help\/my-jobs$/, pick: (j) => {
+      const d = pickJobs(j);
+      return d ? one("jobs", d) : [];
+    } },
+    { name: "moon", path: /^moons\/(\d+)$/, pick: (j, m) => [...snapshotPieces(j), ...energyPiece(j), ...placePieces(j, "moon", num2(m[1]))] },
     { name: "moonSmall", path: /^moons\/(\d+)\/fleet$/, pick: (j) => snapshotPieces(j) },
     {
       name: "incoming",
       path: /^fleet\/incoming$/,
       pick: (j) => Array.isArray(j?.incoming) ? one("incoming", j.incoming.flatMap((f) => {
-        const at = time(f.arrivesAt);
+        const at = time2(f.arrivesAt);
         const kind = String(f.targetType ?? (f.targetPlanetId != null ? "planet" : f.targetMoonId != null ? "moon" : ""));
-        const id = num(f.targetPlanetId ?? f.targetMoonId ?? f.targetId);
+        const id = num2(f.targetPlanetId ?? f.targetMoonId ?? f.targetId);
         return at !== void 0 && id ? [{ kind, id, at }] : [];
       })) : []
     },
-    { name: "msgCount", path: /^messages\/unread-count$/, read: "messages/unread-count", pick: (j) => j?.count == null ? [] : one("msgCount", { total: num(j.count), system: num(j.systemCount), player: num(j.playerCount ?? num(j.count) - num(j.systemCount)) }) },
-    { name: "msgSystem", path: /^messages\/system$/, read: "messages/system?page=1", pick: (j) => Array.isArray(j?.notifications) ? one("msgSystem", j.notifications.filter((n) => !n.isRead).map((n) => ({ id: num(n.id), subject: String(n.subject ?? "") }))) : [] },
-    { name: "msgTalks", path: /^messages\/conversations$/, read: "messages/conversations", pick: (j) => Array.isArray(j?.conversations) ? one("msgTalks", j.conversations.filter((c) => num(c.unreadCount) > 0).map((c) => ({ id: num(c.id), name: String(c.otherUsername ?? ""), unread: num(c.unreadCount) }))) : [] },
+    { name: "msgCount", path: /^messages\/unread-count$/, read: "messages/unread-count", pick: (j) => j?.count == null ? [] : one("msgCount", { total: num2(j.count), system: num2(j.systemCount), player: num2(j.playerCount ?? num2(j.count) - num2(j.systemCount)) }) },
+    { name: "msgSystem", path: /^messages\/system$/, read: "messages/system?page=1", pick: (j) => Array.isArray(j?.notifications) ? one("msgSystem", j.notifications.filter((n) => !n.isRead).map((n) => ({ id: num2(n.id), subject: String(n.subject ?? "") }))) : [] },
+    { name: "msgTalks", path: /^messages\/conversations$/, read: "messages/conversations", pick: (j) => Array.isArray(j?.conversations) ? one("msgTalks", j.conversations.filter((c) => num2(c.unreadCount) > 0).map((c) => ({ id: num2(c.id), name: String(c.otherUsername ?? ""), unread: num2(c.unreadCount) }))) : [] },
     {
       name: "unread",
       path: /^fleet\/report-unread-summary$/,
@@ -1506,7 +1750,7 @@ const NLC_VERSION = "1.0.1";
       pick: (j) => {
         const c = j?.counts;
         if (!c) return [];
-        const u = { battle: num(c.battle), spy: num(c.spy), fieldScan: num(c.fieldScan), cyber: num(c.cyber), pirate: num(c.pirate), mining: num(c.mining), mine: num(c.mine), expedition: num(c.expedition), survey: num(c.survey), wormhole: num(c.wormhole), swarmScout: num(c.swarmScout) };
+        const u = { battle: num2(c.battle), spy: num2(c.spy), fieldScan: num2(c.fieldScan), cyber: num2(c.cyber), pirate: num2(c.pirate), mining: num2(c.mining), mine: num2(c.mine), expedition: num2(c.expedition), survey: num2(c.survey), wormhole: num2(c.wormhole), swarmScout: num2(c.swarmScout) };
         return one("unread", u);
       }
     },
@@ -1515,9 +1759,9 @@ const NLC_VERSION = "1.0.1";
       path: /^fleet\/survey-reports$/,
       read: "fleet/survey-reports",
       pick: (j) => Array.isArray(j?.reports) ? [...surveyReports(j, "surveyReports"), ...one("surveyWork", j.reports.flatMap((r) => {
-        const open = !r.investigated && r.eventType !== "nothing" ? time(r.anomalyExpiresAt) : void 0;
-        const freight = anyLoss(r.uncollectedLoot) ? time(r.salvageExpiresAt) : void 0;
-        return open !== void 0 || freight !== void 0 ? [{ id: num(r.id), place: String(r.systemName ?? ""), ...open !== void 0 ? { open } : {}, ...freight !== void 0 ? { freight } : {} }] : [];
+        const open = !r.investigated && r.eventType !== "nothing" ? time2(r.anomalyExpiresAt) : void 0;
+        const freight = anyLoss(r.uncollectedLoot) ? time2(r.salvageExpiresAt) : void 0;
+        return open !== void 0 || freight !== void 0 ? [{ id: num2(r.id), place: String(r.systemName ?? ""), ...open !== void 0 ? { open } : {}, ...freight !== void 0 ? { freight } : {} }] : [];
       }))] : []
     },
     { name: "pirateReports", path: /^fleet\/pirate-reports$/, read: "fleet/pirate-reports", pick: (j) => Array.isArray(j?.reports) ? pirateReports(j, "pirateReports") : [] },
@@ -1528,16 +1772,16 @@ const NLC_VERSION = "1.0.1";
       path: /^fleet\/wormhole-runs$/,
       read: "fleet/wormhole-runs",
       pick: (j) => Array.isArray(j?.runs) ? one("wormholeRuns", j.runs.map((r) => ({
-        id: num(r.id),
-        wormhole: num(r.wormholeId),
-        waiting: r.questKey ? /^encounter_[1-4]_choice$/.test(String(r.questState?.phase ?? "")) : r.status === "inside" && num(r.currentEncounter) < num(r.totalEncounters) && !r.nextEncounterAt
+        id: num2(r.id),
+        wormhole: num2(r.wormholeId),
+        waiting: r.questKey ? /^encounter_[1-4]_choice$/.test(String(r.questState?.phase ?? "")) : r.status === "inside" && num2(r.currentEncounter) < num2(r.totalEncounters) && !r.nextEncounterAt
       }))) : []
     },
-    { name: "wormholes", path: /^fleet\/wormholes$/, pick: (j) => Array.isArray(j?.wormholes) ? one("wormholes", j.wormholes.filter((w) => !w.isCollapsed).map((w) => ({ id: num(w.id), ends: time(w.expiresAt) ?? null }))) : [] },
-    { name: "camps", path: /^fleet\/pirate-camps$/, pick: (j) => Array.isArray(j?.camps) ? one("camps", j.camps.filter((c) => !c.destroyedAt).map((c) => ({ id: num(c.id), name: String(c.name ?? "") }))) : [] },
-    { name: "debris", path: /^fleet\/system-debris$/, pick: (j) => Array.isArray(j?.debris) ? one("debris", j.debris.map((d) => ({ id: num(d.id), place: String(d.systemName ?? ""), ends: time(d.expiresAt) ?? null }))) : [] },
-    { name: "contracts", path: /^fleet\/bounties$/, read: "fleet/bounties", pick: (j) => Array.isArray(j?.bounties) ? one("contracts", j.bounties.filter((b) => b.completedAt && !b.claimedAt).map((b) => ({ id: num(b.id), kind: String(b.bountyType ?? ""), until: time(b.claimUntil ?? b.expiresAt) ?? null }))) : [] },
-    { name: "patrol", path: /^fleet\/patrol\/capacity$/, read: "fleet/patrol/capacity", pick: (j) => j?.total == null ? [] : one("patrol", { total: num(j.total), used: num(j.used) }) },
+    { name: "wormholes", path: /^fleet\/wormholes$/, pick: (j) => Array.isArray(j?.wormholes) ? one("wormholes", j.wormholes.filter((w) => !w.isCollapsed).map((w) => ({ id: num2(w.id), ends: time2(w.expiresAt) ?? null }))) : [] },
+    { name: "camps", path: /^fleet\/pirate-camps$/, pick: (j) => Array.isArray(j?.camps) ? one("camps", j.camps.filter((c) => !c.destroyedAt).map((c) => ({ id: num2(c.id), name: String(c.name ?? "") }))) : [] },
+    { name: "debris", path: /^fleet\/system-debris$/, pick: (j) => Array.isArray(j?.debris) ? one("debris", j.debris.map((d) => ({ id: num2(d.id), place: String(d.systemName ?? ""), ends: time2(d.expiresAt) ?? null }))) : [] },
+    { name: "contracts", path: /^fleet\/bounties$/, read: "fleet/bounties", pick: (j) => Array.isArray(j?.bounties) ? one("contracts", j.bounties.filter((b) => b.completedAt && !b.claimedAt).map((b) => ({ id: num2(b.id), kind: String(b.bountyType ?? ""), until: time2(b.claimUntil ?? b.expiresAt) ?? null }))) : [] },
+    { name: "patrol", path: /^fleet\/patrol\/capacity$/, read: "fleet/patrol/capacity", pick: (j) => j?.total == null ? [] : one("patrol", { total: num2(j.total), used: num2(j.used) }) },
     {
       name: "artifacts",
       path: /^artifacts$/,
@@ -1545,18 +1789,18 @@ const NLC_VERSION = "1.0.1";
       pick: (j) => {
         if (!Array.isArray(j)) return [];
         const n = (s) => j.filter((a) => a.status === s).length;
-        return one("artifacts", { active: n("active") + n("activating"), studying: j.filter((a) => a.status === "studying").map((a) => time(a.studyEndsAt) ?? null), unknown: n("unidentified") });
+        return one("artifacts", { active: n("active") + n("activating"), studying: j.filter((a) => a.status === "studying").map((a) => time2(a.studyEndsAt) ?? null), unknown: n("unidentified") });
       }
     },
-    { name: "trader", path: /^artifacts\/trader$/, read: "artifacts/trader", pick: (j) => j?.serverNow == null ? [] : one("trader", { next: time(j.nextSummonAt) ?? null }, time(j.serverNow)) },
+    { name: "trader", path: /^artifacts\/trader$/, read: "artifacts/trader", pick: (j) => j?.serverNow == null ? [] : one("trader", { next: time2(j.nextSummonAt) ?? null }, time2(j.serverNow)) },
     {
       name: "research",
       path: /^research$/,
       read: "research",
-      pick: (j) => {
+      pick: (j, _m, query) => {
         if (!Array.isArray(j?.research)) return [];
-        const level = (k) => num(j.research.find((r) => r.key === k)?.level);
-        return one("research", { study: level("artifact_analysis"), outposts: level("advanced_outposts") > 0 });
+        const level = (k) => num2(j.research.find((r) => r.key === k)?.level);
+        return [...one("research", { study: level("artifact_analysis"), outposts: level("advanced_outposts") > 0 }), ...full("research", num2(new URLSearchParams(query).get("planetId")), pickResearch(j))];
       }
     },
     {
@@ -1567,8 +1811,8 @@ const NLC_VERSION = "1.0.1";
         if (!j || !Array.isArray(j.reports)) return [];
         const site = j.chain?.site;
         return one("xeno", {
-          unread: j.reports.filter((r) => !r.isRead).map((r) => num(r.id)),
-          site: site && !j.liveDig ? { place: String(site.moonName ?? ""), ends: time(j.chain.expiresAt) ?? null } : null
+          unread: j.reports.filter((r) => !r.isRead).map((r) => num2(r.id)),
+          site: site && !j.liveDig ? { place: String(site.moonName ?? ""), ends: time2(j.chain.expiresAt) ?? null } : null
         });
       }
     },
@@ -1581,8 +1825,8 @@ const NLC_VERSION = "1.0.1";
         const s = j.run ? null : j.signal;
         const r = j.run;
         return one("core", {
-          signal: s ? { id: num(s.id), until: time(s.latestArrivalAt ?? s.expiresAt) ?? null } : null,
-          decision: r && r.windowEndsAt && !r.strikeAt ? { id: num(r.id), until: time(r.windowEndsAt) ?? null } : null
+          signal: s ? { id: num2(s.id), until: time2(s.latestArrivalAt ?? s.expiresAt) ?? null } : null,
+          decision: r && r.windowEndsAt && !r.strikeAt ? { id: num2(r.id), until: time2(r.windowEndsAt) ?? null } : null
         });
       }
     },
@@ -1591,11 +1835,11 @@ const NLC_VERSION = "1.0.1";
       path: /^rogue-bases$/,
       read: "rogue-bases",
       pick: (j) => Array.isArray(j?.bases) ? one("bases", {
-        open: j.bases.filter((b) => !b.attack && b.status !== "engaged").map((b) => ({ id: num(b.id), place: String(b.sectorName ?? ""), until: time(b.deadlineAt) ?? null })),
-        reports: [...list(j.reports), ...list(j.scoutReports)].map((r) => time(r.createdAt) ?? 0).sort((a, b) => b - a).slice(0, 60)
+        open: j.bases.filter((b) => !b.attack && b.status !== "engaged").map((b) => ({ id: num2(b.id), place: String(b.sectorName ?? ""), until: time2(b.deadlineAt) ?? null })),
+        reports: [...list2(j.reports), ...list2(j.scoutReports)].map((r) => time2(r.createdAt) ?? 0).sort((a, b) => b - a).slice(0, 60)
       }) : []
     },
-    { name: "routes", path: /^logistics\/routes$/, read: "logistics/routes", pick: (j) => Array.isArray(j?.routes) ? one("routes", j.routes.filter((r) => !r.isActive).map((r) => ({ id: num(r.id), from: String(r.sourcePlanetName ?? r.sourceMoonName ?? r.sourceOutpostName ?? r.sourceStationName ?? "?"), to: String(r.destinationPlanetName ?? r.destinationMoonName ?? r.destinationOutpostName ?? "?"), res: camel(String(r.resourceType ?? "")) }))) : [] },
+    { name: "routes", path: /^logistics\/routes$/, read: "logistics/routes", pick: (j) => Array.isArray(j?.routes) ? one("routes", j.routes.filter((r) => !r.isActive).map((r) => ({ id: num2(r.id), from: String(r.sourcePlanetName ?? r.sourceMoonName ?? r.sourceOutpostName ?? r.sourceStationName ?? "?"), to: String(r.destinationPlanetName ?? r.destinationMoonName ?? r.destinationOutpostName ?? "?"), res: camel2(String(r.resourceType ?? "")) }))) : [] },
     {
       name: "leader",
       path: /^leadership$/,
@@ -1603,10 +1847,10 @@ const NLC_VERSION = "1.0.1";
       pick: (j) => {
         if (typeof j !== "object" || !j || !("vessel" in j)) return [];
         if (!j.vessel || j.enabled === false || j.unlocked === false) return one("leader", null);
-        return one("leader", { filled: 0, ...leaderPart(j), capped: j.levelCap != null && num(j.vessel.level) >= num(j.levelCap) });
+        return one("leader", { filled: 0, ...leaderPart(j), capped: j.levelCap != null && num2(j.vessel.level) >= num2(j.levelCap) });
       }
     },
-    { name: "alarms", path: /^station-operations\/capture-alarms$/, read: "station-operations/capture-alarms", pick: (j) => Array.isArray(j?.alarms) ? one("alarms", j.alarms.filter((a) => a.alarm).map((a) => ({ id: num(a.stationId), name: String(a.stationName ?? ""), at: time(a.alarm.resolvesAt) ?? null }))) : [] }
+    { name: "alarms", path: /^station-operations\/capture-alarms$/, read: "station-operations/capture-alarms", pick: (j) => Array.isArray(j?.alarms) ? one("alarms", j.alarms.filter((a) => a.alarm).map((a) => ({ id: num2(a.stationId), name: String(a.stationName ?? ""), at: time2(a.alarm.resolvesAt) ?? null }))) : [] }
   ];
   function matchRoute(path) {
     for (const route of ROUTES) {
@@ -1619,17 +1863,17 @@ const NLC_VERSION = "1.0.1";
 
   // src/data/writes.ts
   var unnamed = { key: "", target: 0, ends: null, op: "" };
-  function busy(c, place, id, which, building) {
-    const b = building === void 0 ? void 0 : c.energyBuilding(place, id, building);
-    const queued = b ? { ...unnamed, key: b.key, target: num(c.body?.targetLevel) || b.level + 1 } : unnamed;
-    c.store.patch("activity", (list2) => list2.map((p) => {
+  function busy(c, place, id, which, building2) {
+    const b = building2 === void 0 ? void 0 : c.energyBuilding(place, id, building2);
+    const queued = b ? { ...unnamed, key: b.key, target: num2(c.body?.targetLevel) || b.level + 1 } : unnamed;
+    c.store.patch("activity", (list3) => list3.map((p) => {
       if (place === "planet" && p.id === id) return { ...p, [which]: { items: [...p[which].items, queued], used: p[which].used + 1 } };
       if (place === "moon" && p.moons.some((m) => m.id === id)) return { ...p, moons: p.moons.map((m) => m.id === id ? { ...m, [which]: { items: [...m[which].items, queued], used: m[which].used + 1 } } : m) };
       return p;
     }));
   }
   function repaired(c, kind, id) {
-    c.store.patch("ships", (list2) => list2.map((l) => l.kind === kind && l.id === id ? { ...l, ships: l.ships.map((s) => ({ ...s, damaged: 0 })) } : l));
+    c.store.patch("ships", (list3) => list3.map((l) => l.kind === kind && l.id === id ? { ...l, ships: l.ships.map((s) => ({ ...s, damaged: 0 })) } : l));
     c.again("ships");
   }
   var REPORT_KIND = {
@@ -1663,51 +1907,51 @@ const NLC_VERSION = "1.0.1";
     const b = c.body ?? {};
     c.store.patch("missions", (s) => {
       const m = { id: -c.at, type, status: "outbound", route: false, ships: [] };
-      if (b.campId != null) m.camp = num(b.campId);
-      if (b.reportId != null) m.report = num(b.reportId);
-      if (b.debrisId != null) m.debris = num(b.debrisId);
-      if (b.wormholeId != null) m.wormhole = num(b.wormholeId);
+      if (b.campId != null) m.camp = num2(b.campId);
+      if (b.reportId != null) m.report = num2(b.reportId);
+      if (b.debrisId != null) m.debris = num2(b.debrisId);
+      if (b.wormholeId != null) m.wormhole = num2(b.wormholeId);
       return { ...s, missions: [...s.missions, m] };
     });
-    c.store.patch("ships", (list2) => list2.map((l) => l.kind === "planet" && l.id === num(b.sourcePlanetId) ? { ...l, ships: l.ships.map((s) => ({ ...s, qty: Math.max(0, s.qty - sentOf(b.ships, s.def, s.key)) })) } : l));
+    c.store.patch("ships", (list3) => list3.map((l) => l.kind === "planet" && l.id === num2(b.sourcePlanetId) ? { ...l, ships: l.ships.map((s) => ({ ...s, qty: Math.max(0, s.qty - sentOf(b.ships, s.def, s.key)) })) } : l));
     if (b.attachLeader) c.store.patch("leader", (l) => l && { ...l, idle: false });
     c.again("missions");
     c.againIfShowing("ships", "empire");
     if (b.attachLeader) c.again("leader");
   }
   function sentOf(ships, def, key2) {
-    if (Array.isArray(ships)) return ships.filter((s) => s?.shipDefId != null ? num(s.shipDefId) === def : s?.shipKey === key2).reduce((a, s) => a + num(s.quantity), 0);
-    return ships && typeof ships === "object" ? num(ships[def] ?? ships[key2]) : 0;
+    if (Array.isArray(ships)) return ships.filter((s) => s?.shipDefId != null ? num2(s.shipDefId) === def : s?.shipKey === key2).reduce((a, s) => a + num2(s.quantity), 0);
+    return ships && typeof ships === "object" ? num2(ships[def] ?? ships[key2]) : 0;
   }
   var WRITES = [
     { path: /^buildings\/planets\/(\d+)\/buildings\/(\d+)\/upgrade$/, does: (c, m) => {
-      busy(c, "planet", num(m[1]), "build", num(m[2]));
+      busy(c, "planet", num2(m[1]), "build", num2(m[2]));
       c.again("activity");
     } },
     { path: /^buildings\/planets\/(\d+)\/buildings\/\d+\/(?:cancel|demolish)$/, does: (c) => c.again("activity") },
     { path: /^buildings\/planets\/(\d+)\/buildings\/\d+\/repair$/, does: (c, m) => {
-      c.repairQueued("planet", num(m[1]));
-      c.readPlace("planet", num(m[1]), "all");
+      c.repairQueued("planet", num2(m[1]));
+      c.readPlace("planet", num2(m[1]), "all");
       c.again("activity");
     } },
-    { path: /^buildings\/planets\/(\d+)\/buildings\/\d+\/(?:power|workers)(?:\/|$)/, does: (c, m) => c.readPlace("planet", num(m[1]), "energy") },
+    { path: /^buildings\/planets\/(\d+)\/buildings\/\d+\/(?:power|workers)(?:\/|$)/, does: (c, m) => c.readPlace("planet", num2(m[1]), "energy") },
     { path: /^moons\/(\d+)\/buildings\/(\d+)\/upgrade$/, does: (c, m) => {
-      busy(c, "moon", num(m[1]), "build", num(m[2]));
+      busy(c, "moon", num2(m[1]), "build", num2(m[2]));
       c.again("activity");
     } },
     { path: /^moons\/(\d+)\/buildings\/\d+\/(?:cancel|demolish)$/, does: (c) => c.again("activity") },
-    { path: /^moons\/(\d+)\/buildings\/\d+\/power$/, does: (c, m) => c.readPlace("moon", num(m[1]), "energy") },
+    { path: /^moons\/(\d+)\/buildings\/\d+\/power$/, does: (c, m) => c.readPlace("moon", num2(m[1]), "energy") },
     {
       path: /^research\/\d+\/start$/,
       does: (c) => {
-        const id = num(c.body?.planetId);
+        const id = num2(c.body?.planetId);
         c.store.patch("activity", (l) => l.map((p) => p.id === id ? { ...p, researchEnds: Number.MAX_SAFE_INTEGER } : p));
         c.again("activity");
       }
     },
     { path: /^research\/\d+\/cancel$/, does: (c) => c.again("activity") },
     { path: /^(planet|moon)s\/(\d+)\/shipyard\/build$/, does: (c, m) => {
-      busy(c, m[1], num(m[2]), "yard");
+      busy(c, m[1], num2(m[2]), "yard");
       c.again("activity");
     } },
     { path: /^(?:planet|moon)s\/\d+\/shipyard\/(?:cancel|claim)\/\d+$/, does: (c) => {
@@ -1715,11 +1959,11 @@ const NLC_VERSION = "1.0.1";
       c.againIfShowing("ships");
     } },
     { path: /^(planet|moon|outpost)s\/(\d+)\/(?:shipyard\/repair|maintenance-repair|field-repair)$/, does: (c, m) => {
-      repaired(c, m[1], num(m[2]));
+      repaired(c, m[1], num2(m[2]));
       c.again("activity");
     } },
     { path: /^fleet\/bounties\/(\d+)\/claim$/, does: (c, m) => {
-      c.store.patch("contracts", without(num(m[1])));
+      c.store.patch("contracts", without(num2(m[1])));
       c.again("contracts");
     } },
     { path: /^fleet\/bounties\/\d+\/reroll$/, does: (c) => c.again("contracts") },
@@ -1731,18 +1975,18 @@ const NLC_VERSION = "1.0.1";
         c.store.markWritten(k.list, c.at);
       }
     } },
-    { path: /^fleet\/([a-z-]+)\/(\d+)\/read$/, does: (c, m) => readReport(c, m[1], num(m[2])) },
+    { path: /^fleet\/([a-z-]+)\/(\d+)\/read$/, does: (c, m) => readReport(c, m[1], num2(m[2])) },
     { path: /^fleet\/wormhole-runs\/(\d+)\/(?:continue|retreat|quest-choice)$/, does: (c, m) => {
-      c.store.patch("wormholeRuns", (l) => l.map((r) => r.id === num(m[1]) ? { ...r, waiting: false } : r));
+      c.store.patch("wormholeRuns", (l) => l.map((r) => r.id === num2(m[1]) ? { ...r, waiting: false } : r));
       c.again("wormholeRuns");
     } },
     { path: /^fleet\/missions\/\d+\/(?:recall|partial-recall)$/, does: (c) => c.again("missions") },
     { path: /^fleet\/(system-debris\/(\d+)\/hide)$/, does: (c, m) => {
-      c.store.patch("debris", without(num(m[2])));
+      c.store.patch("debris", without(num2(m[2])));
       c.store.markWritten("debris", c.at);
     } },
     { path: /^fleet\/system-debris\/hide-list$/, does: (c) => {
-      const ids = new Set((Array.isArray(c.body?.ids) ? c.body.ids : []).map(num));
+      const ids = new Set((Array.isArray(c.body?.ids) ? c.body.ids : []).map(num2));
       c.store.patch("debris", (l) => l.filter((d) => !ids.has(d.id)));
       c.store.markWritten("debris", c.at);
     } },
@@ -1757,8 +2001,8 @@ const NLC_VERSION = "1.0.1";
     } },
     { path: /^fleet\/report-deletions$/, does: (c) => {
       const kind = Object.entries(REPORT_KIND).find(([, k]) => k.count === String(c.body?.reportType).replace(/_(\w)/g, (_, x) => x.toUpperCase()))?.[0];
-      const list2 = kind && REPORT_KIND[kind].list;
-      if (list2 && c.store.data(list2)?.some((r) => r.id === num(c.body.reportId))) readReport(c, kind, num(c.body.reportId));
+      const list3 = kind && REPORT_KIND[kind].list;
+      if (list3 && c.store.data(list3)?.some((r) => r.id === num2(c.body.reportId))) readReport(c, kind, num2(c.body.reportId));
       c.again("unread");
     } },
     // Deleting reports that were read, and saving one, change nothing 1.0 shows.
@@ -1794,11 +2038,11 @@ const NLC_VERSION = "1.0.1";
       c.again("core");
     } },
     { path: /^rogue-bases\/(\d+)\/(?:attack|abandon)$/, does: (c, m) => {
-      c.store.patch("bases", (b) => ({ ...b, open: without(num(m[1]))(b.open) }));
+      c.store.patch("bases", (b) => ({ ...b, open: without(num2(m[1]))(b.open) }));
       c.again("bases", "missions");
     } },
     { path: /^logistics\/routes\/(\d+)$/, does: (c, m) => {
-      if (c.method === "DELETE" || c.body?.isActive === true) c.store.patch("routes", without(num(m[1])));
+      if (c.method === "DELETE" || c.body?.isActive === true) c.store.patch("routes", without(num2(m[1])));
       c.again("routes");
     } },
     { path: /^logistics\/routes\//, does: (c) => c.again("routes") },
@@ -1808,11 +2052,11 @@ const NLC_VERSION = "1.0.1";
       c.again("leader");
     } },
     { path: /^outposts\/(\d+)\/relocate$/, does: (c, m) => {
-      outpost2(c, num(m[1]), { moving: true });
+      outpost2(c, num2(m[1]), { moving: true });
       c.again("outposts");
     } },
     { path: /^outposts\/(\d+)\/(?:upgrade|buildings\/[\w-]+)$/, does: (c, m) => {
-      outpost2(c, num(m[1]), { busy: true });
+      outpost2(c, num2(m[1]), { busy: true });
       c.again("outposts");
     } },
     { path: /^outposts\//, does: (c) => {
@@ -1826,16 +2070,16 @@ const NLC_VERSION = "1.0.1";
       c.store.markWritten("msgSystem", c.at);
     } },
     { path: /^messages\/system\/(\d+)(?:\/read)?$/, does: (c, m) => {
-      const id = num(m[1]);
-      const list2 = c.store.data("msgSystem");
-      if (list2 && !list2.some((x) => x.id === id) && c.method === "DELETE") return;
+      const id = num2(m[1]);
+      const list3 = c.store.data("msgSystem");
+      if (list3 && !list3.some((x) => x.id === id) && c.method === "DELETE") return;
       c.store.patch("msgSystem", without(id));
       c.store.patch("msgCount", (n) => ({ ...n, total: Math.max(0, n.total - 1), system: Math.max(0, n.system - 1) }));
       c.store.markWritten("msgCount", c.at);
       c.store.markWritten("msgSystem", c.at);
     } },
     { path: /^messages\/conversations\/(\d+)(?:\/read)?$/, does: (c, m) => {
-      const id = num(m[1]);
+      const id = num2(m[1]);
       const n = c.store.data("msgTalks")?.find((t) => t.id === id)?.unread ?? 0;
       c.store.patch("msgTalks", without(id));
       c.store.patch("msgCount", (x) => ({ ...x, total: Math.max(0, x.total - n), player: Math.max(0, x.player - n) }));
@@ -1871,6 +2115,9 @@ const NLC_VERSION = "1.0.1";
     commandCenter = true;
     /** Server time minus this computer's time. */
     offset = 0;
+    timed = "no";
+    /** The planet on screen: the last one the game itself asked for in full. It asks only for that one. */
+    here = null;
     reading = /* @__PURE__ */ new Map();
     d;
     stopListening;
@@ -1921,7 +2168,7 @@ const NLC_VERSION = "1.0.1";
           const t = this.reading.get(key2);
           return t !== void 0 && Date.now() - t < LIMITS.timeout;
         },
-        stillNeeded: (key2) => /^(place|energy):/.test(key2) ? d.needs().has("table") && this.releaseLock !== null : key2 === "me" || d.needs().has(key2),
+        stillNeeded: (key2) => /^(place|energy):/.test(key2) ? d.needs().has("table") && this.releaseLock !== null : key2 === "me" || d.needs().has(key2) || this.isHere(key2),
         loadLog: () => d.saved.read(this.readsName),
         saveLog: (l) => {
           if (!d.blocked()) d.saved.write(this.readsName, l);
@@ -1936,6 +2183,7 @@ const NLC_VERSION = "1.0.1";
         // Listening sends nothing, so it goes on while a badge or a module is off. Some lists come only from the game's own pages.
         wants: (path) => matchRoute(path) !== null,
         onSent: (path, at) => {
+          this.seeHere(path);
           for (const k of this.keysOf(path)) this.reading.set(k, at);
         },
         onFailed: (path) => {
@@ -2024,13 +2272,33 @@ const NLC_VERSION = "1.0.1";
       const hit = matchRoute(path);
       if (!hit) return [];
       const n = hit.route.name;
-      if (n === "planet") return [`place:planet:${hit.m[1]}`];
+      if (n === "planet") return [`place:planet:${hit.m[1]}`, `full:planet:${hit.m[1]}`];
+      if (n === "yard") return [`full:yard:${hit.m[1]}`];
+      if (n === "research") return [n, `full:research:${this.here}`];
       if (n === "planetSmall") return [`energy:planet:${hit.m[1]}`];
       if (n === "moon") return [`place:moon:${hit.m[1]}`];
       return [n];
     }
+    /** The game moved to another planet: the full copies of the last one go, so nobody can act on it by mistake. */
+    seeHere(path) {
+      const id = Number(path.match(/^planets\/(\d+)$/)?.[1]);
+      if (!id || id === this.here) return;
+      this.here = id;
+      this.store.drop((k) => k.startsWith("full:") && !this.isHere(k));
+      this.d.changed();
+    }
+    isHere(key2) {
+      return key2.startsWith("full:") && this.here !== null && key2.endsWith(`:${this.here}`);
+    }
+    /** Reads part of the planet on screen after an action, for when the game's own page can't be told to. */
+    readHere(what) {
+      if (this.here === null) return;
+      const path = { planet: "", yard: "/shipyard", fleet: "/fleet", research: "" }[what];
+      this.reader.want({ key: `full:${what}:${this.here}`, path: what === "research" ? `research?planetId=${this.here}` : `planets/${this.here}${path}`, reason: "action", after: Date.now() });
+    }
     keep(pieces, e) {
       for (const p of pieces) {
+        if (p.key.startsWith("full:") && !this.isHere(p.key)) continue;
         const entry = { data: p.data, sentAt: e.sentAt, fresh: e.fresh, ...p.serverAt !== void 0 ? { serverAt: p.serverAt } : {}, ...p.revision !== void 0 ? { revision: p.revision } : {} };
         this.store.put(p.key, entry);
       }
@@ -2043,8 +2311,13 @@ const NLC_VERSION = "1.0.1";
       if (r.sentAt < this.since) return;
       const json = r.json;
       const said = Date.parse(json?.serverNow ?? json?.resourceSnapshot?.serverNow ?? "");
-      if (Number.isFinite(said) && r.fresh) this.offset = said - (r.sentAt + Date.now()) / 2;
-      const pieces = hit.route.pick(json, hit.m);
+      if (Number.isFinite(said)) {
+        const guess = said - (r.sentAt + Date.now()) / 2;
+        if (r.fresh || this.timed === "no" || this.timed === "guess" && guess > this.offset) this.offset = guess;
+        if (r.fresh) this.timed = "yes";
+        else if (this.timed === "no") this.timed = "guess";
+      }
+      const pieces = hit.route.pick(json, hit.m, r.query);
       if (hit.route.name === "me") return this.signedIn(pieces[0]?.data);
       if (hit.route.name === "activity" && this.player !== null) {
         const had = this.store.data("activity");
@@ -2057,6 +2330,7 @@ const NLC_VERSION = "1.0.1";
     signedOut(at, ask = true) {
       this.since = at;
       this.player = null;
+      this.here = null;
       this.kept = null;
       this.counted = {};
       this.grew.clear();
@@ -2105,21 +2379,21 @@ const NLC_VERSION = "1.0.1";
     checkLists() {
       const u = this.store.get("unread");
       if (!this.started) return;
-      if (u) for (const [count2, list2] of LISTS) this.checkList(list2, u.data[count2], u.sentAt);
+      if (u) for (const [count2, list3] of LISTS) this.checkList(list3, u.data[count2], u.sentAt);
       const m = this.store.get("msgCount");
       if (!m) return;
       this.checkList("msgSystem", m.data.system, m.sentAt);
       this.checkList("msgTalks", m.data.player, m.sentAt);
     }
     /** A list holds one page, so with many unread it is always short. Only a count that went up is a reason to read it again. */
-    checkList(list2, n, at) {
-      const before = this.counted[list2];
-      this.counted[list2] = n;
-      if (before === void 0 || n > before) this.grew.set(list2, at);
-      const l = this.store.get(list2);
+    checkList(list3, n, at) {
+      const before = this.counted[list3];
+      this.counted[list3] = n;
+      if (before === void 0 || n > before) this.grew.set(list3, at);
+      const l = this.store.get(list3);
       if (n <= 0) return;
-      if (!l) this.want(list2, "start", 1);
-      else if (l.data.length < n && l.sentAt < this.grew.get(list2)) this.want(list2, "event", this.grew.get(list2));
+      if (!l) this.want(list3, "start", 1);
+      else if (l.data.length < n && l.sentAt < this.grew.get(list3)) this.want(list3, "event", this.grew.get(list3));
     }
     write(w) {
       if (this.stopped || this.d.blocked()) return;
@@ -2148,7 +2422,7 @@ const NLC_VERSION = "1.0.1";
             this.want(k, now ? "action" : "event", w.doneAt);
           }
         },
-        energyBuilding: (kind, id, building) => this.table.energyBuilding(kind, id, building),
+        energyBuilding: (kind, id, building2) => this.table.energyBuilding(kind, id, building2),
         repairQueued: (kind, id) => this.table.repairQueued(kind, id),
         readPlace: (kind, id, what) => {
           this.store.markWritten(`place:${kind}:${id}`, w.doneAt);
@@ -2227,10 +2501,10 @@ const NLC_VERSION = "1.0.1";
       if (this.d.win.document.visibilityState !== "visible") return;
       if (gap > LONG_GAP_MS) this.back(gap, now);
       if (!this.started) return;
-      for (const [name, times] of this.finishTimes()) {
+      for (const [name, times2] of this.finishTimes()) {
         const e = this.store.get(name);
         if (!e) continue;
-        const passed = times.map((t) => t - this.offset).filter((t) => t > sureAt(e) && t + 2e3 < now);
+        const passed = times2.map((t) => t - this.offset).filter((t) => t > sureAt(e) && t + 2e3 < now);
         if (!passed.length) continue;
         const last = Math.max(...passed);
         this.want(name, "time", last);
@@ -2319,18 +2593,19 @@ const NLC_VERSION = "1.0.1";
       };
     }
     onLeave = () => {
-      const h = this.handOver();
-      if (h) this.d.saved.keepForReload(h);
+      const h2 = this.handOver();
+      if (h2) this.d.saved.keepForReload(h2);
     };
     /** After a reload of the same tab, data under 10 minutes old is used again instead of being read again. */
     restore() {
-      const h = this.readHandOver(this.d.saved.takeReload());
-      if (!h) return;
-      this.offset = h.offset;
-      this.kept = h;
+      const h2 = this.readHandOver(this.d.saved.takeReload());
+      if (!h2) return;
+      this.offset = h2.offset;
+      this.timed = "guess";
+      this.kept = h2;
     }
-    readHandOver(raw) {
-      const r = raw;
+    readHandOver(raw2) {
+      const r = raw2;
       if (!r || r.v !== 1 || typeof r.player !== "number" || r.host !== this.d.win.location.hostname || !Array.isArray(r.rows)) return null;
       const now = Date.now();
       return {
@@ -2355,13 +2630,13 @@ const NLC_VERSION = "1.0.1";
     onTab = (e) => {
       if (this.stopped || this.player === null || this.d.blocked()) return;
       if (e.data?.ask === this.player) {
-        const h2 = this.handOver();
-        if (h2?.rows.length) this.tabs?.postMessage({ give: h2 });
+        const h3 = this.handOver();
+        if (h3?.rows.length) this.tabs?.postMessage({ give: h3 });
         return;
       }
-      const h = this.readHandOver(e.data?.give);
-      if (!h || h.player !== this.player || Math.abs(Date.now() - this.askedAt) > ANSWER_MS) return;
-      this.kept = h;
+      const h2 = this.readHandOver(e.data?.give);
+      if (!h2 || h2.player !== this.player || Math.abs(Date.now() - this.askedAt) > ANSWER_MS) return;
+      this.kept = h2;
       this.useKept();
       this.checkLists();
       this.d.changed();
@@ -2384,14 +2659,28 @@ const NLC_VERSION = "1.0.1";
   }
 
   // src/settings.ts
+  function readTables(raw2) {
+    const r = raw2 && typeof raw2 === "object" ? raw2 : {};
+    const ids = (v) => Array.isArray(v) ? [...new Set(v.filter((x) => Number.isInteger(x)))] : [];
+    const values = {};
+    for (const k of RES) {
+      const n = r.values?.[k];
+      if (typeof n === "number" && Number.isFinite(n) && n >= 0) values[k] = n;
+    }
+    const buildings = {};
+    if (r.buildings && typeof r.buildings === "object") {
+      for (const [k, v] of Object.entries(r.buildings)) if (/^\d+$/.test(k) && ids(v).length) buildings[k] = ids(v);
+    }
+    return { cards: r.cards === true, values, buildings, research: ids(r.research), ships: ids(r.ships) };
+  }
   var strings = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
-  function readSettings(raw) {
-    const r = raw && typeof raw === "object" ? raw : {};
+  function readSettings(raw2) {
+    const r = raw2 && typeof raw2 === "object" ? raw2 : {};
     const idle = {};
     if (r.idle && typeof r.idle === "object") {
       for (const [k, n] of Object.entries(r.idle)) if (typeof n === "number" && n >= 0 && Number.isFinite(n)) idle[k] = Math.floor(n);
     }
-    return { v: 1, modulesOff: strings(r.modulesOff), off: strings(r.off), game: strings(r.game), idle, ...typeof r.genesisSeen === "number" ? { genesisSeen: r.genesisSeen } : {} };
+    return { v: 1, modulesOff: strings(r.modulesOff), off: strings(r.off), game: strings(r.game), idle, ...typeof r.genesisSeen === "number" ? { genesisSeen: r.genesisSeen } : {}, tables: readTables(r.tables) };
   }
   var Settings = class {
     data = readSettings(void 0);
@@ -2459,18 +2748,18 @@ const NLC_VERSION = "1.0.1";
     return {
       read(name) {
         try {
-          const raw = win2.localStorage.getItem(PREFIX + name);
-          return raw === null ? void 0 : JSON.parse(raw);
+          const raw2 = win2.localStorage.getItem(PREFIX + name);
+          return raw2 === null ? void 0 : JSON.parse(raw2);
         } catch {
           return void 0;
         }
       },
       write(name, value) {
-        const raw = JSON.stringify(value);
-        if (raw.length > LIMIT) return "too-big";
+        const raw2 = JSON.stringify(value);
+        if (raw2.length > LIMIT) return "too-big";
         const save = () => {
           try {
-            win2.localStorage.setItem(PREFIX + name, raw);
+            win2.localStorage.setItem(PREFIX + name, raw2);
             return true;
           } catch {
             return false;
@@ -2486,26 +2775,26 @@ const NLC_VERSION = "1.0.1";
         return save() ? "saved" : "full";
       },
       onOtherTab(fn) {
-        const h = (e) => {
+        const h2 = (e) => {
           if (e.key?.startsWith(PREFIX)) fn(e.key.slice(PREFIX.length));
         };
-        win2.addEventListener("storage", h);
-        return () => win2.removeEventListener("storage", h);
+        win2.addEventListener("storage", h2);
+        return () => win2.removeEventListener("storage", h2);
       },
       takeReload() {
         try {
-          const raw = win2.sessionStorage.getItem(PREFIX + "reload");
-          if (raw === null) return void 0;
+          const raw2 = win2.sessionStorage.getItem(PREFIX + "reload");
+          if (raw2 === null) return void 0;
           win2.sessionStorage.removeItem(PREFIX + "reload");
-          return JSON.parse(raw);
+          return JSON.parse(raw2);
         } catch {
           return void 0;
         }
       },
       keepForReload(value) {
         try {
-          const raw = JSON.stringify(value);
-          if (raw.length <= RELOAD_LIMIT) win2.sessionStorage.setItem(PREFIX + "reload", raw);
+          const raw2 = JSON.stringify(value);
+          if (raw2.length <= RELOAD_LIMIT) win2.sessionStorage.setItem(PREFIX + "reload", raw2);
         } catch {
         }
       },
@@ -2552,77 +2841,178 @@ const NLC_VERSION = "1.0.1";
     };
   }
 
-  // src/ui/gameBadges.ts
-  var tab = (key2, cls) => `button.fleet-tab[data-fleet-tab="${key2}"] .unread-badge.${cls}`;
-  var GAME_BADGES = [
-    { id: "nav-fleet", where: "Left menu", label: "Fleet", selector: 'a.sidebar-link[data-hint="nav:fleet"] .sidebar-badge:not(.nlc-b)' },
-    { id: "nav-messages", where: "Left menu", label: "Messages", selector: 'a.sidebar-link[data-hint="nav:messages"] .sidebar-badge:not(.nlc-b)' },
-    { id: "fleet-total", where: "Fleet page", label: "Total unread", selector: ".fleet-stat-chip.danger:has(+ .fleet-clear-unread-btn)" },
-    { id: "tab-reports", where: "Fleet tabs", label: "Reports", selector: tab("reports", "battle") },
-    { id: "tab-spy", where: "Fleet tabs", label: "Espionage", selector: tab("espionage", "spy") },
-    { id: "tab-survey", where: "Fleet tabs", label: "Surveys", selector: tab("surveys", "survey") },
-    { id: "tab-pirate", where: "Fleet tabs", label: "Pirates", selector: `${tab("pirates", "pirate")}:not(.pirate-dot)` },
-    { id: "tab-pirate-dot", where: "Fleet tabs", label: "Pirates, dot", selector: tab("pirates", "pirate-dot") },
-    { id: "tab-expedition", where: "Fleet tabs", label: "Expeditions", selector: tab("expeditions", "expedition") },
-    { id: "tab-wormhole", where: "Fleet tabs", label: "Wormhole runs", selector: tab("wormholes", "wormhole") },
-    { id: "tab-wormhole-new", where: "Fleet tabs", label: "New wormholes", selector: tab("wormholes", "wormhole-detected") },
-    { id: "tab-genesis", where: "Fleet tabs", label: "Genesis", selector: tab("genesis", "genesis") },
-    { id: "tab-xeno", where: "Fleet tabs", label: "Xeno", selector: tab("xeno", "xeno") },
-    { id: "tab-debris", where: "Fleet tabs", label: "Debris", selector: tab("debris", "debris") },
-    { id: "msg-system", where: "Messages", label: "System", selector: ".msg-tab-badge" },
-    { id: "msg-mentor", where: "Messages", label: "Mentor requests", selector: ".msg-tab-badge-mentor" },
-    { id: "msg-talk", where: "Messages", label: "Each conversation", selector: ".conv-badge" },
-    { id: "ally-chat", where: "Alliance tabs", label: "Chat", selector: ".alliance-tab-badge.chat" },
-    { id: "ally-diplomacy", where: "Alliance tabs", label: "Diplomacy", selector: ".alliance-tab-badge.diplomacy" },
-    { id: "ally-assaults", where: "Alliance tabs", label: "Operations", selector: ".alliance-tab-badge.assaults" },
-    { id: "chat", where: "Chat", label: "Closed chat button", selector: ".chat-badge" },
-    { id: "chat-launcher", where: "Chat", label: "Chat button, unread", selector: ".game-chat-launcher .game-chat-unread" },
-    { id: "chat-channel", where: "Chat", label: "Each channel", selector: ".chat-channel-badge" },
-    { id: "invasion", where: "Top bar", label: "Invasion event", selector: ".swarm-topbar-badge" }
-  ];
-  var hideCss = (shown) => GAME_BADGES.filter((b) => !shown.includes(b.id)).map((b) => `${b.selector}{display:none!important}`).join("\n");
-  var AREAS = 'aside.sidebar,nav,header,[class*="tabs"],[class*="topbar"],[class*="chat"]';
-  function unknownBadges(doc2) {
-    const out = /* @__PURE__ */ new Set();
-    for (const e of doc2.querySelectorAll('[class*="badge"],[class*="unread"]')) {
-      if (e.childElementCount || !/^\d{1,5}\+?$/.test(e.textContent?.trim() ?? "")) continue;
-      if (e.classList.contains("nlc-b") || !e.closest("a,button") || !e.closest(AREAS)) continue;
-      if (GAME_BADGES.some((b) => e.matches(b.selector))) continue;
-      out.add(e.className.split(/\s+/).filter(Boolean).join(" "));
+  // src/net/game.ts
+  var FILE = /\/assets\/mountApp-[\w-]+\.js$/;
+  var has = (o, ...names) => !!o && names.every((n) => typeof o[n] === "function");
+  var GameLink = class {
+    win;
+    load;
+    found = null;
+    client = null;
+    data = null;
+    user = null;
+    help = null;
+    view = null;
+    constructor(win2, load = (url) => import(url)) {
+      this.win = win2;
+      this.load = load;
     }
-    return [...out];
-  }
+    /** Looks for the client. Done once a visit, the first time a table is shown. */
+    ready() {
+      return this.found ??= this.find().catch((e) => {
+        console.warn("[Nexus Legacy Companion] The game’s own client was not found.", e);
+      });
+    }
+    address() {
+      const here = this.win.location.origin;
+      const names = [
+        ...[...this.win.document.querySelectorAll('link[rel="modulepreload"]')].map((l) => l.href),
+        ...this.win.performance.getEntriesByType("resource").map((e) => e.name)
+      ];
+      return names.find((n) => {
+        try {
+          const u = new URL(n);
+          return u.origin === here && FILE.test(u.pathname);
+        } catch {
+          return false;
+        }
+      }) ?? null;
+    }
+    async find() {
+      const url = this.address();
+      if (!url) throw new Error("its file is not on this page");
+      for (const x of Object.values(await this.load(url))) {
+        if (!x) continue;
+        if (typeof x.getState === "function") {
+          let s;
+          try {
+            s = x.getState();
+          } catch {
+            continue;
+          }
+          if (has(s, "fetchPlanet", "fetchShipyard", "fetchResearch")) this.data ??= x;
+          if (has(s, "setCurrentPlanet", "fetchUser")) this.user ??= x;
+          if (has(s, "fetchMyJobs", "ask")) this.help ??= x;
+          if (has(s, "setSupplyDraft")) this.view ??= x;
+        } else if (has(x, "post", "get", "request") && x.interceptors && String(x.defaults?.baseURL ?? "") === "/api") this.client ??= x;
+      }
+      if (!this.client) throw new Error("its request part was not recognised");
+    }
+    /** The client that sends, or null. */
+    get sends() {
+      return this.client;
+    }
+    /** Without the game's supply form there is nothing to fill in. */
+    get canSupply() {
+      return !!this.view;
+    }
+    state(s) {
+      try {
+        return s?.getState() ?? null;
+      } catch {
+        return null;
+      }
+    }
+    /** Which planet the game has on screen, or null when it can't be told. */
+    planet() {
+      return Number(this.state(this.user)?.currentPlanetId) || null;
+    }
+    player() {
+      const u = this.state(this.user)?.user;
+      return u ? { commandCenter: !!u.commandCenterActive, fragments: Math.max(0, Math.floor(Number(u.precursorFragments) || 0)) } : null;
+    }
+    /** Tells the game to read something again. False: it couldn't be told. */
+    again(what, planet) {
+      const d = this.state(this.data);
+      const f = {
+        planet: () => d.fetchPlanet(planet, true),
+        yard: () => d.fetchShipyard(planet, true),
+        fleet: () => d.fetchFleet(planet, true),
+        research: () => d.fetchResearch(true, planet),
+        summary: () => d.fetchActivitySummary(true),
+        jobs: () => this.state(this.help).fetchMyJobs(true),
+        user: () => this.state(this.user).fetchUser()
+      };
+      try {
+        void Promise.resolve(f[what]()).catch(() => void 0);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    /** Fills in the game's own supply form. It sends nothing. */
+    supply(s) {
+      try {
+        this.state(this.view).setSupplyDraft(s);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+  };
 
-  // src/ui/go.ts
-  var latest = 0;
-  function push(win2, path) {
-    const s = win2.history.state;
-    win2.history.pushState({ usr: null, key: `nlc${Date.now().toString(36)}`, idx: (s?.idx ?? 0) + 1 }, "", path);
-    win2.dispatchEvent(new PopStateEvent("popstate", { state: win2.history.state }));
+  // src/net/sender.ts
+  var ACTIONS = [
+    /^buildings\/planets\/\d+\/buildings\/\d+\/(?:upgrade|cancel|demolish|repair)$/,
+    /^research\/\d+\/(?:start|cancel)$/,
+    /^planets\/\d+\/shipyard\/(?:build|repair|scrap|cancel\/\d+|claim\/\d+)$/,
+    /^planets\/\d+\/maintenance-repair$/,
+    /^ally-help\/requests$/,
+    /^command-center\/research-plan$/
+  ];
+  var NOT_SENT = "NOT_SENT";
+  var no = (message, status = 0, code = "", data = null) => ({ ok: false, status, code, message, data });
+  var kept = (message) => no(message, 0, NOT_SENT);
+  var Sender = class {
+    win;
+    game;
+    allowed;
+    busy = false;
+    constructor(win2, game, allowed) {
+      this.win = win2;
+      this.game = game;
+      this.allowed = allowed;
+    }
+    /** `late` is called when the answer comes after the player was told there was none. */
+    async send(path, body, late) {
+      if (!ACTIONS.some((a) => a.test(path))) return kept("The Companion may not send this.");
+      if (!this.allowed()) return kept("The Companion is off.");
+      if (this.win.navigator.userActivation && !this.win.navigator.userActivation.isActive) return kept("Nothing was sent. Please click again.");
+      if (this.busy) return kept("The last action is still on its way.");
+      const client = this.game.sends;
+      if (!client) return kept(NO_CLIENT);
+      this.busy = true;
+      let timer;
+      try {
+        const answer = viaGame(client, path, body);
+        return await Promise.race([answer, new Promise((done) => {
+          timer = this.win.setTimeout(() => {
+            done(no(LOST));
+            if (late) void answer.then(late);
+          }, NO_ANSWER_MS);
+        })]);
+      } finally {
+        if (timer !== void 0) this.win.clearTimeout(timer);
+        this.busy = false;
+      }
+    }
+  };
+  var NO_ANSWER_MS = 3e4;
+  var NO_CLIENT = "Nothing was sent. The Companion can’t reach this part of the game. Switch to Cards and use the game’s own button.";
+  var LOST = "No answer from the game. Check whether it went through before you try again.";
+  async function viaGame(client, path, body) {
+    try {
+      return { ok: true, data: (await client.post(`/${path}`, body)).data };
+    } catch (e) {
+      const r = e?.response;
+      return r ? refusal(Number(r.status) || 0, r.data) : no(LOST);
+    }
   }
-  async function until(win2, run, fn, ms = 4e3) {
-    const end = Date.now() + ms;
-    while (Date.now() < end && run === latest) {
-      const v = fn();
-      if (v) return v;
-      await new Promise((r) => win2.setTimeout(r, 60));
-    }
-    return null;
-  }
-  async function go(win2, to) {
-    const run = ++latest;
-    if (to.planet !== void 0) {
-      push(win2, `/planets/${to.planet}`);
-      const moved = await until(win2, run, () => win2.location.pathname === "/overview");
-      if (run !== latest || !moved) return;
-      if (to.path === "/overview") return;
-    }
-    if (win2.location.pathname + win2.location.search !== to.path) push(win2, to.path);
-    for (const selector of to.press ?? []) {
-      const b = await until(win2, run, () => win2.document.querySelector(selector));
-      if (!b || run !== latest) return;
-      if (!b.disabled) b.click();
-    }
+  function refusal(status, data) {
+    const code = String(data?.code ?? "");
+    if (/HUMAN_CHALLENGE|SUDO/.test(code)) return no("The game wants to check that it’s you. Switch to Cards and use the game’s own button.", status, code, data);
+    const said = data?.message ?? data?.error;
+    return no(typeof said === "string" && said && said.length < 200 ? said : `The game refused this (${status}).`, status, code, data);
   }
 
   // src/ui/style.ts
@@ -2634,11 +3024,11 @@ const NLC_VERSION = "1.0.1";
 --nlc-grey-edge:rgba(192,204,224,.35);--nlc-grey-fill:rgba(192,204,224,.14);
 --nlc-head:Orbitron,Rajdhani,sans-serif;--nlc-label:Rajdhani,"Exo 2",sans-serif;--nlc-body:Inter,system-ui,sans-serif;
 --nlc-s1:13px;--nlc-s2:14px;--nlc-s3:16px;--nlc-s4:22px;--nlc-radius:8px;--nlc-z:5200}`;
-  var CSS = `${TOKENS}
+  var CSS2 = `${TOKENS}
 .nlc-b{cursor:pointer}
-.nlc-b.nlc-grey{border-color:var(--nlc-grey-edge);background:var(--nlc-grey-fill);color:var(--nlc-dim)}
+.nlc-b.nlc-grey,.nlc-tag{border-color:var(--nlc-grey-edge);background:var(--nlc-grey-fill);color:var(--nlc-dim)}
 .fleet-tab .nlc-b{margin-left:4px}
-.nlc-b:focus-visible,.nlc-pop button:focus-visible,.nlc-set button:focus-visible,.nlc-set input:focus-visible,.nlc-set summary:focus-visible{outline:2px solid var(--nlc-accent);outline-offset:2px}
+.nlc-corner:focus-visible,.nlc-b:focus-visible,.nlc-pop button:focus-visible,.nlc-set button:focus-visible,.nlc-set input:focus-visible,.nlc-set summary:focus-visible{outline:2px solid var(--nlc-accent);outline-offset:2px}
 .nlc-pop{position:fixed;z-index:var(--nlc-z);box-sizing:border-box;width:max-content;min-width:220px;max-width:min(420px,calc(100vw - 16px));max-height:min(440px,calc(100vh - 16px));overflow-y:auto;padding:6px;background:var(--nlc-panel);border:1px solid var(--nlc-edge);border-radius:var(--nlc-radius);box-shadow:0 12px 32px var(--nlc-shade)}
 .nlc-pop button{display:flex;align-items:baseline;justify-content:space-between;gap:16px;width:100%;min-height:34px;padding:7px 10px;border:0;border-radius:6px;background:none;color:var(--nlc-ink2);font:500 var(--nlc-s2)/1.35 var(--nlc-body);text-align:left;cursor:pointer}
 .nlc-pop button:hover,.nlc-pop button:focus{background:var(--nlc-hover);color:var(--nlc-ink)}
@@ -2650,6 +3040,8 @@ const NLC_VERSION = "1.0.1";
 .nlc-set h2{margin:0;font:700 var(--nlc-s4)/1.2 var(--nlc-head);color:var(--nlc-ink)}
 .nlc-mod{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0 2px}
 .nlc-mod .nlc-btn{margin-left:auto}
+.nlc-all{display:flex;align-items:center;gap:14px;margin:12px 0 18px;padding:0 0 16px;border-bottom:1px solid var(--nlc-edge)}
+.nlc-all small{display:block;font-size:var(--nlc-s2);color:var(--nlc-dim)}
 .nlc-card{margin:14px 0;border:1px solid var(--nlc-edge);border-radius:var(--nlc-radius);overflow:hidden}
 .nlc-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--nlc-raised);border-bottom:1px solid var(--nlc-edge)}
 .nlc-bar small{display:block;font-size:var(--nlc-s2);color:var(--nlc-dim)}
@@ -2670,10 +3062,11 @@ const NLC_VERSION = "1.0.1";
 .nlc-set .nlc-sw[aria-checked=true]::after{left:21px;background:var(--nlc-ink)}
 .nlc-set input.nlc-num{flex:none;box-sizing:border-box;width:84px;height:32px;padding:0 8px;border:1px solid var(--nlc-edge);border-radius:4px;background:var(--nlc-field);color:var(--nlc-ink);font:500 var(--nlc-s3) var(--nlc-body)}
 .nlc-set .nlc-btn{min-height:34px;padding:0 14px;border:1px solid var(--nlc-edge);border-radius:6px;background:var(--nlc-raised);color:var(--nlc-ink);font:600 var(--nlc-s3) var(--nlc-label);cursor:pointer}
+.nlc-corner{position:fixed;right:16px;bottom:96px;z-index:calc(var(--nlc-z) - 1);min-height:40px;padding:0 14px;border:1px solid var(--nlc-edge);border-radius:6px;background:var(--nlc-raised);color:var(--nlc-ink);font:600 var(--nlc-s3) var(--nlc-label);cursor:pointer}
 .nlc-note{position:fixed;right:16px;bottom:16px;z-index:var(--nlc-z);display:flex;gap:14px;align-items:center;max-width:min(440px,calc(100vw - 32px));padding:12px 14px;background:var(--nlc-panel);border:1px solid var(--nlc-edge);border-radius:var(--nlc-radius);color:var(--nlc-ink2);font:400 var(--nlc-s2)/1.45 var(--nlc-body)}
 .nlc-note button{flex:none;min-height:32px;padding:0 12px;border:1px solid var(--nlc-edge);border-radius:6px;background:var(--nlc-raised);color:var(--nlc-ink);font:600 var(--nlc-s2) var(--nlc-label);cursor:pointer}
 .nlc-set .nlc-guide p{font-size:var(--nlc-s3);color:var(--nlc-ink2)}
-.nlc-set .nlc-guide p.nlc-off{color:var(--nlc-accent)}
+.nlc-set p.nlc-off,.nlc-set .nlc-guide p.nlc-off{color:var(--nlc-accent)}
 .nlc-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
 .nlc-two>:last-child:nth-child(odd){grid-column:1/-1}
 .nlc-guide ul{margin:0;padding-left:20px;max-width:68ch;list-style:disc}
@@ -2723,6 +3116,1892 @@ const NLC_VERSION = "1.0.1";
     if (cls) e.className = cls;
     if (text !== void 0) e.textContent = text;
     return e;
+  }
+
+  // src/ui/dialog.ts
+  var nameOf = (e) => e.getAttribute("aria-label") ?? e.textContent;
+  var Dialog = class {
+    doc;
+    title;
+    /** A question with its own buttons: a small window, with no Close button. */
+    small;
+    shade = null;
+    back = null;
+    constructor(doc2, title, small = false) {
+      this.small = small;
+      this.doc = doc2;
+      this.title = title;
+    }
+    /** Opens the window and lets the caller fill it. Does nothing when it is already open. */
+    open(fill) {
+      if (this.shade?.isConnected) return;
+      this.back = this.doc.activeElement;
+      const shade = el(this.doc, "div", "nlc-shade");
+      const box = el(this.doc, "div", `nlc-set${this.small ? " nlc-small" : ""}`);
+      box.tabIndex = -1;
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-modal", "true");
+      box.setAttribute("aria-label", this.title);
+      const head = el(this.doc, "header");
+      const shut = el(this.doc, "button", "nlc-btn", "Close");
+      shut.type = "button";
+      shut.addEventListener("click", () => this.close());
+      head.append(el(this.doc, "h2", "", this.title), ...this.small ? [] : [shut]);
+      box.append(head);
+      shade.append(box);
+      shade.addEventListener("mousedown", (e) => {
+        if (e.target === shade) this.close();
+      });
+      shade.addEventListener("keydown", (e) => {
+        e.stopPropagation();
+        if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
+        if (e.key === "Escape") this.close();
+        if (e.key !== "Tab") return;
+        const all = [...box.querySelectorAll("button,input,summary")].filter((x) => x.getClientRects().length);
+        const first = all[0];
+        const last = all[all.length - 1];
+        const now = this.doc.activeElement;
+        const outside = !all.includes(now);
+        if (e.shiftKey && (now === first || outside)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (now === last || outside)) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+      this.doc.body.append(shade);
+      this.shade = shade;
+      fill(box);
+      (this.small ? box.querySelector("button") ?? box : shut).focus({ preventScroll: true });
+    }
+    /** Fills an open window again, below its title. Keeps the scroll place, and the focus on the same control. */
+    refresh(fill) {
+      const box = this.shade?.isConnected ? this.shade.querySelector(".nlc-set") : null;
+      if (!box) return;
+      const top = box.scrollTop;
+      const was = box.contains(this.doc.activeElement) ? this.doc.activeElement : null;
+      while (box.childElementCount > 1) box.lastElementChild.remove();
+      fill(box);
+      box.scrollTop = top;
+      if (was?.isConnected) return;
+      const all = [...box.querySelectorAll("button,input,summary")];
+      const same2 = was && all.find((x) => x.tagName === was.tagName && nameOf(x) === nameOf(was) && x.getClientRects().length);
+      (same2 || all[0])?.focus({ preventScroll: true });
+      if (same2 instanceof HTMLInputElement) {
+        const v = same2.value;
+        same2.value = "";
+        same2.value = v;
+      }
+    }
+    close() {
+      if (!this.shade) return;
+      this.shade.remove();
+      this.shade = null;
+      if (this.back instanceof HTMLElement) this.back.focus();
+    }
+  };
+
+  // src/ui/go.ts
+  var latest = 0;
+  function push(win2, path, usr = null) {
+    const s = win2.history.state;
+    win2.history.pushState({ usr, key: `nlc${Date.now().toString(36)}`, idx: (s?.idx ?? 0) + 1 }, "", path);
+    win2.dispatchEvent(new PopStateEvent("popstate", { state: win2.history.state }));
+  }
+  async function until(win2, run, fn, ms = 4e3) {
+    const end = Date.now() + ms;
+    while (Date.now() < end && run === latest) {
+      const v = fn();
+      if (v) return v;
+      await new Promise((r) => win2.setTimeout(r, 60));
+    }
+    return null;
+  }
+  async function go(win2, to, state = null) {
+    const run = ++latest;
+    if (to.planet !== void 0) {
+      push(win2, `/planets/${to.planet}`);
+      const moved = await until(win2, run, () => win2.location.pathname === "/overview");
+      if (run !== latest || !moved) return;
+      if (to.path === "/overview") return;
+    }
+    if (win2.location.pathname + win2.location.search !== to.path) push(win2, to.path, state);
+    for (const selector of to.press ?? []) {
+      const b = await until(win2, run, () => win2.document.querySelector(selector));
+      if (!b || run !== latest) return;
+      if (!b.disabled) b.click();
+    }
+  }
+
+  // src/ui/tableStyle.ts
+  var TABLE_CSS = `
+@keyframes nlc-late{from{visibility:hidden}to{visibility:visible}}
+.buildings-page:not([data-nlc-t])>*,.research-page:not([data-nlc-t])>*,.shipyard-page:not([data-nlc-t])>*{animation:nlc-late .45s step-end}
+[data-nlc-t=table]>:not(.nlc-t){display:none!important}
+[data-nlc-t=cards]>:is(.bld-hero,.bld-queue-panel,.res-hero,.res-active-banner,.sy-hero,.shipyard-queue-section){display:none!important}
+[data-nlc-t=tab]>:is(.res-hero,.res-active-banner,.res-branch-tabs){display:none!important}
+.nlc-t,.nlc-t-tip,.nlc-ask{--f:'Exo 2',sans-serif;--panel:var(--nlc-panel);--raised:var(--nlc-raised);--edge:var(--nlc-edge);--soft:var(--nlc-soft);--accent:var(--nlc-accent);--ink:var(--nlc-ink);--ink2:var(--nlc-ink2);--dim:var(--nlc-dim);--low:#93a4bd;--warn:var(--nlc-warn);--short:#ff8d8d;--good:#6ee7a0;--hover:rgba(60,110,170,.2)}
+.nlc-t{display:grid;gap:12px;margin-bottom:16px;color:var(--ink2);font:15px/1.45 var(--f);text-align:left}
+.nlc-t *,.nlc-t-tip,.nlc-ask *{box-sizing:border-box}.nlc-t>*,.nlc-t div,.nlc-t section{min-width:0}
+.nlc-t [hidden]{display:none!important}
+.nlc-t button,.nlc-ask button{margin:0;font:600 15px var(--f);letter-spacing:normal;text-transform:none;color:var(--ink2);cursor:pointer}
+.nlc-t :focus-visible,.nlc-ask :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nlc-t .t-seg{display:flex;flex-wrap:wrap;gap:4px}
+.nlc-t .t-seg button{min-height:36px;padding:0 14px;border:1px solid transparent;border-radius:8px;background:none;font-size:16px;color:var(--dim)}
+.nlc-t .t-seg button:hover{background:var(--hover);color:var(--ink)}
+.nlc-t .t-seg button[aria-pressed=true]{border-color:#38bdf8;background:rgba(56,189,248,.1);color:var(--accent);font-weight:700}
+.nlc-t .t-top{justify-self:start;padding:5px;background:var(--panel);border:1px solid var(--soft);border-radius:10px}
+.nlc-t .t-panel{background:var(--panel);border:1px solid var(--soft);border-radius:10px}
+.nlc-t .t-head{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;min-height:68px;padding:12px 20px;border-color:var(--edge)}
+.nlc-t .t-art{position:absolute;inset:0;background:center 46%/cover;opacity:.55}
+.nlc-t .t-head::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#081020 12%,rgba(8,16,32,.72) 60%,rgba(8,16,32,.25))}
+.nlc-t .t-head h1,.nlc-t .t-facts{position:relative;z-index:1}
+.nlc-t h1{margin:0;font:700 24px/1.2 Orbitron,sans-serif;color:var(--ink)}
+.nlc-t .t-facts{display:flex;flex-wrap:wrap;gap:2px 20px;font:500 16px var(--f);color:var(--dim)}
+.nlc-t .t-facts b{color:var(--ink);font-weight:700}.nlc-t .t-facts b.w{color:var(--warn)}
+.nlc-t .t-queue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nlc-t .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:9px 12px;border-radius:10px;font-variant-numeric:tabular-nums;background:#13304d;border:1px solid #3f78a8}
+.nlc-t .q>img{width:40px;height:40px;border-radius:7px;object-fit:cover}
+.nlc-t .q strong{font-size:16px;font-weight:700;color:var(--ink)}.nlc-t .q strong span{font-weight:500;color:var(--dim);margin-left:7px}
+.nlc-t .q p{margin:0;font-size:13.5px;color:var(--dim)}.nlc-t .q .t{text-align:right;font-size:15px;color:var(--ink);font-weight:600}.nlc-t .q .t small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+.nlc-t .q.now{padding:14px 16px;background:linear-gradient(100deg,#4a3206,#2a1f0c 65%);border:2px solid #f0a91b;box-shadow:0 0 22px rgba(240,169,27,.18)}
+.nlc-t .q.now.wide{grid-column:1/-1}.nlc-t .q.now>img{width:64px;height:64px;grid-row:1/3}
+.nlc-t .q.now strong{font-size:20px}.nlc-t .q.now .t{font-size:20px;color:#ffd166}
+.nlc-t .t-bar{grid-column:2/-1;height:7px;border-radius:4px;background:rgba(255,209,102,.18);overflow:hidden}.nlc-t .t-bar i{display:block;height:100%;background:#f0a91b}
+.nlc-t .q.hurt{background:#22131d;border-color:#8a3a48}.nlc-t .q.hurt strong span{color:var(--short)}.nlc-t .q .rare{display:inline-flex;align-items:center;gap:3px;margin-right:10px}.nlc-t .q .rare img{width:20px;height:20px}
+.nlc-t .yard{display:flex;flex-direction:column;gap:8px}.nlc-t .yard h2{margin:0;font:700 15px var(--f);color:var(--accent)}
+.nlc-t .q .act{display:flex;gap:8px;align-items:center}.nlc-t .q .act .go{width:auto;padding:0 12px}
+.nlc-t .t-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:6px 8px}
+.nlc-t .t-gap{flex:1}
+.nlc-t input[type=search]{height:36px;width:190px;margin:0;padding:0 12px;font:500 16px var(--f);color:var(--ink);background:#050a14;border:1px solid var(--soft);border-radius:8px}
+.nlc-t input::placeholder{color:var(--low)}
+.nlc-t .t-scroll{overflow-x:auto}
+.nlc-t table{width:100%;min-width:1120px;border-collapse:collapse;border-spacing:0;table-layout:fixed;font-variant-numeric:tabular-nums}
+.nlc-t th,.nlc-t td{padding:0 6px;border:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;background:none;text-transform:none;letter-spacing:normal}
+.nlc-t td{font-size:14px;color:var(--ink2)}
+.nlc-t th.l,.nlc-t td.l{text-align:left}.nlc-t th:first-child,.nlc-t td:first-child{padding-left:16px}.nlc-t th:last-child,.nlc-t td:last-child{padding-right:12px}
+.nlc-t thead th{height:42px;border-bottom:1px solid var(--edge);background:var(--raised)}
+.nlc-t thead tr th:first-child{border-top-left-radius:9px}.nlc-t thead tr th:last-child{border-top-right-radius:9px}
+.nlc-t thead button{display:inline-flex;align-items:center;gap:5px;height:40px;padding:0;border:0;background:none;color:var(--dim);font-size:15px;font-weight:600}
+.nlc-t thead button:hover,.nlc-t thead [aria-sort] button{color:var(--accent)}
+.nlc-t thead img{width:28px;height:28px}
+.nlc-t .group td{height:38px;padding-top:6px;text-align:left;background:rgba(12,24,44,.6);border-top:1px solid var(--soft)}
+.nlc-t .group button,.nlc-t .group div{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;font:700 16px var(--f);color:var(--accent)}
+.nlc-t .group span{color:var(--low);font-weight:500}
+.nlc-t .group .go.all{justify-content:center;width:auto;padding:0 12px;border:1px solid #41688f;background:#223f5e;font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.nlc-t .group button:hover{color:#b8e6ff}.nlc-t .row{cursor:pointer}
+.nlc-t .row td{height:40px;border-top:1px solid var(--soft)}
+.nlc-t .row:hover td{background:var(--hover)}
+.nlc-t .row.open td{background:rgba(60,110,170,.14)}
+.nlc-t .name button{display:block;width:100%;height:38px;padding:0;border:0;background:none;font:600 15px var(--f);color:var(--ink);text-align:left;overflow:hidden;text-overflow:ellipsis}
+.nlc-t .dim{color:var(--low)}.nlc-t .short{color:var(--short);font-weight:600}.nlc-t .good{color:var(--good)}
+.nlc-t .lv{color:var(--dim)}.nlc-t .lv b{color:var(--accent);font-weight:600}
+.nlc-t td .rare{display:inline-flex;vertical-align:middle;align-items:center;gap:3px;margin-left:7px}.nlc-t td .rare:first-child{margin-left:0}.nlc-t td .rare img{width:22px;height:22px}
+.nlc-t .go,.nlc-ask .go{width:100%;height:30px;min-height:0;padding:0 4px;border:1px solid #4db4ea;border-radius:7px;background:#1f7fb5;color:#fff;font-weight:600;font-size:14px}
+.nlc-t .go:hover,.nlc-ask .go:hover{background:#2a96d2}
+.nlc-t .go.q2,.nlc-ask .go.q2{border-color:#41688f;background:#223f5e;color:var(--ink2)}.nlc-t .go.q2:hover,.nlc-ask .go.q2:hover{background:#2d5279;color:var(--ink)}
+.nlc-t .go.bad,.nlc-ask .go.bad{border-color:#c9505a;background:#6b1f2a;color:#ffd9db}.nlc-t .go.bad:hover,.nlc-ask .go.bad:hover{background:#8a2935;color:#fff}
+.nlc-t .go[aria-disabled=true],.nlc-t .go[aria-disabled=true]:hover{border-color:var(--soft);background:#101c2e;color:var(--low);cursor:default}
+.nlc-t .best{display:inline-block;padding:1px 7px;margin:0 -7px;border-radius:9px;background:rgba(74,222,128,.2);color:#8df0b0;font-weight:600}.nlc-t .fx .best{margin:0}
+.nlc-t .frag{display:flex;align-items:center;gap:8px;margin:0;font:500 14px var(--f);color:#b9c6d8}.nlc-t .frag select{width:auto;height:30px;font:500 14px var(--f);color:inherit;background:#050812;border:1px solid #2b456b;border-radius:6px;padding:0 6px}
+.nlc-t .why{font:500 14px var(--f);color:var(--low)}
+.nlc-t .buy{display:grid;grid-template-columns:50px 42px 1fr;gap:5px}
+.nlc-t .buy input{width:100%;height:30px;margin:0;padding:0 6px;text-align:right;font:500 14px var(--f);color:var(--ink);background:#050a14;border:1px solid var(--edge);border-radius:6px}
+.nlc-t .more td{padding:2px 16px 14px!important;text-align:left;white-space:normal;background:rgba(60,110,170,.14)}
+.nlc-t .more div{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}.nlc-t .more p{margin:0;max-width:82ch;font-size:14px;color:var(--dim)}
+.nlc-t .more nav{display:flex;flex-wrap:wrap;gap:8px}.nlc-t .more nav button{width:auto;padding:0 12px}
+.nlc-t .none{padding:12px 16px!important;text-align:left!important;color:var(--low);white-space:normal!important}
+.nlc-t .t-say{position:fixed;left:50%;bottom:24px;z-index:var(--nlc-z);transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));padding:11px 16px;border:1px solid var(--edge);border-radius:8px;background:#0f2238;color:var(--ink);box-shadow:0 8px 24px rgba(5,6,11,.8)}
+.nlc-t .t-say.bad{border-color:#c9505a;background:#3a1620}
+.nlc-t-tip{position:fixed;z-index:calc(var(--nlc-z) + 1);max-width:300px;padding:7px 11px;border:1px solid var(--edge);border-radius:7px;background:#0f2238;color:var(--ink);font:400 14px/1.45 var(--f);box-shadow:0 8px 24px rgba(5,6,11,.8);pointer-events:none}
+.nlc-t-tip.link{pointer-events:auto}.nlc-t-tip b{display:block;color:var(--short)}
+.nlc-t-tip button{padding:0;border:0;background:none;color:var(--accent);font:600 14px var(--f);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.nlc-set.nlc-small{width:min(460px,100%)}
+.nlc-ask{font:400 15px/1.45 var(--f)}.nlc-ask p{margin:0 0 12px}.nlc-ask p:last-of-type{margin-bottom:0}
+.nlc-ask input{margin-left:6px}.nlc-ask .back{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0;color:var(--ink);font-weight:600}.nlc-ask .back span{display:inline-flex;align-items:center;gap:5px}.nlc-ask .back img{width:22px;height:22px}
+.nlc-ask footer{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}.nlc-ask footer .go{width:auto;height:36px;padding:0 16px}
+.nlc-ask .from{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:40px;margin-top:8px;padding:6px 14px;border:1px solid #41688f;border-radius:7px;background:#223f5e;color:var(--ink);text-align:left}.nlc-ask .from:hover{background:#2d5279}.nlc-ask .from small{color:var(--dim);font-size:13.5px;font-weight:500}
+.nlc-set .nlc-vals+.nlc-btn{margin-top:12px}.nlc-set .nlc-vals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.nlc-set .nlc-vals img{width:26px;height:26px;margin-right:8px;vertical-align:middle}
+@media(max-width:1000px){.nlc-t .t-queue{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.nlc-t .q,.nlc-t .q.now{grid-template-columns:auto minmax(0,1fr) auto}.nlc-t .q .act{grid-column:1/-1}.nlc-t .t-bar{grid-column:1/-1}.nlc-t .q.now>img{grid-row:auto}.nlc-set .nlc-vals{grid-template-columns:minmax(0,1fr)}
+.nlc-t .name,.nlc-t thead th:first-child{position:sticky;left:0;background:var(--panel)!important;z-index:1}.nlc-t .t-seg button{min-height:44px}.nlc-t .row .name button,.nlc-t .go,.nlc-t .group button{min-height:36px}}
+`;
+
+  // src/tables/art.ts
+  var snake = (k) => k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+  var resArt = (r) => `/images/resources/${snake(r)}.webp`;
+  var headArt = (p) => `/api/images/page-heroes/${p}.webp`;
+  var GAS = /* @__PURE__ */ new Set(["solar_plant", "hydrogen_processor", "quantum_synthesizer"]);
+  function itemArt(page, key2, planetType) {
+    const k = encodeURIComponent(key2);
+    if (page === "research") return `/api/images/research/${k}.webp`;
+    if (page === "shipyard") return `/api/images/ships/terran/${k}.webp?v=20260517-ships-v1`;
+    const kind = planetType === "gas_giant" && GAS.has(key2) ? "_gas_giant" : key2 !== "rare_extractor" ? "" : planetType === "ice" ? "_ice" : /^(volcanic|plasma)$/.test(planetType) ? "_plasma" : "";
+    return `/api/images/buildings/terran/${k}${kind}.webp?v=20260517-buildings-v2`;
+  }
+  var cargoKey = snake;
+
+  // src/tables/format.ts
+  var RES_NAMES = { ore: "Ore", silicates: "Silicates", hydrogen: "Hydrogen", alloys: "Alloys", cryoIce: "Cryo-Ice", quantumDust: "Quantum Dust", plasmaCore: "Plasma Core", bioExtract: "Bio-Extract", darkMatter: "Dark Matter", antimatter: "Antimatter" };
+  var inText = (r) => ["ore", "silicates", "hydrogen", "alloys"].includes(r) ? RES_NAMES[r].toLowerCase() : RES_NAMES[r];
+  var full2 = (n) => Math.round(n).toLocaleString("en-US").replace("-", "−");
+  var few = (n) => n < 9.95 ? String(+n.toFixed(1)) : full2(n);
+  function short(n) {
+    if (n >= 999500) return `${(n / 1e6).toFixed(2)}M`;
+    if (n >= 9999.5) return `${+(n / 1e3).toFixed(n >= 99950 ? 0 : 1)}K`;
+    return full2(n);
+  }
+  var tiny = (n) => n >= 1e3 ? `${+(n / 1e3).toFixed(n >= 9950 ? 0 : 1)}K` : full2(n);
+  var UNITS = [[86400, "d"], [3600, "h"], [60, "m"], [1, "s"]];
+  function span(seconds) {
+    const s = Math.max(0, Math.round(seconds));
+    const i = UNITS.findIndex(([n2]) => s >= n2);
+    if (i < 0) return "0s";
+    const [n, u] = UNITS[i];
+    const next = UNITS[i + 1];
+    const rest = next ? Math.floor(s % n / next[0]) : 0;
+    return `${Math.floor(s / n)}${u}${rest ? ` ${rest}${next[1]}` : ""}`;
+  }
+  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function when(t, now) {
+    const d = new Date(t);
+    const two = (n) => String(n).padStart(2, "0");
+    const clock = `${two(d.getUTCHours())}:${two(d.getUTCMinutes())}`;
+    return t - now < 6 * 864e5 ? `${DAYS[d.getUTCDay()]} ${clock}` : `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${clock}`;
+  }
+  var words = (key2) => key2.replace(/_/g, " ").trim().replace(/\b\w/g, (c) => c.toUpperCase());
+  var and = (l) => l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`;
+
+  // src/tables/formulas.ts
+  var BIG_GUNS = /* @__PURE__ */ new Set(["missile_defense", "laser_defense", "railgun_defense", "ion_defense", "plasma_defense", "shield_generator", "ew_system"]);
+  var GROUND = /* @__PURE__ */ new Set(["aa_turret", "garrison", "defense_traps", "storage_cloaking"]);
+  var raw = (per, level) => level <= 0 ? 0 : Math.floor(Math.abs(per) * level * 1.07 ** level) * Math.sign(per);
+  function costPart(base, d, level, from) {
+    if (base <= 0 || level < from || level <= 0) return 0;
+    const c = level <= 10 ? base * d.costFactor ** (level - 1) : base * d.costFactor ** 9 * d.highFactor ** (level - 10);
+    return Math.floor(d.doubleAfter > 0 && level > d.doubleAfter ? c * 2 : c);
+  }
+  function costAt(d, level) {
+    const out = {};
+    for (const r of RES) {
+      const c = costPart(d.base[r] ?? 0, d, level, r === "alloys" ? d.alloysFrom : 1);
+      if (c) out[r] = c;
+    }
+    return out;
+  }
+  var total = (c) => RES.reduce((n, r) => n + (c[r] ?? 0), 0);
+  var TIME_CAP = { garrison: 15, storage_cloaking: 10, defense_traps: 10 };
+  function timeWeight(d, level) {
+    const cap = TIME_CAP[d.key] ?? (BIG_GUNS.has(d.key) && d.key !== "ew_system" ? 10 : Infinity);
+    return d.timeFactor ** (Math.min(level, cap) - 1) * (level > cap ? 1.5 ** (level - cap) : 1);
+  }
+  function levelTime(b, level, speed) {
+    if (b.time !== null && b.next > 0) return Math.max(1, Math.round(b.time * timeWeight(b.def, level) / timeWeight(b.def, b.next)));
+    return Math.max(1, Math.ceil(Math.floor(b.def.time * timeWeight(b.def, level) / (BIG_GUNS.has(b.def.key) ? 3 : 1)) * speed));
+  }
+  function output(b, p) {
+    const { def } = b;
+    if (def.outputRes && def.output > 0) return [def.outputRes, def.output];
+    if (def.key === "quantum_synthesizer") return ["quantumDust", 2];
+    if (def.key === "bio_complex") return ["bioExtract", 1.35];
+    if (def.key === "rare_extractor") return p.type === "ice" ? ["cryoIce", 10] : p.type === "volcanic" ? ["plasmaCore", 10] : null;
+    return null;
+  }
+  function gain(b, p) {
+    const out = {};
+    const up = (per) => raw(per, b.next) - raw(per, b.next - 1);
+    const makes = output(b, p);
+    if (makes) {
+      const m = p.makes[makes[0]];
+      const extra = Math.round(up(makes[1]) * (m && m.base > 0 && m.gross > 0 ? m.gross / m.base : 1));
+      if (extra) out[makes[0]] = extra;
+    }
+    for (const [r, per] of b.def.uses) {
+      const n = up(per);
+      if (n) out[r] = (out[r] ?? 0) - n;
+    }
+    return out;
+  }
+  function energyGain(b, p) {
+    const n = raw(b.def.energy, b.next) - raw(b.def.energy, b.next - 1);
+    if (n <= 0) return n;
+    const own = p.power[b.id];
+    if (own && own.raw > 0) return Math.round(n * own.final / own.raw);
+    const all = Object.values(p.power).filter((x) => x.raw > 0);
+    return Math.round(all.length ? n * all.reduce((t, x) => t + x.final, 0) / all.reduce((t, x) => t + x.raw, 0) : n);
+  }
+  var GUNS = { missile_defense: [12, 150], laser_defense: [10, 170], railgun_defense: [9, 130], plasma_defense: [6, 170], ion_defense: [6, 220] };
+  var spent = (d, level) => {
+    let n = 0;
+    for (let l = 1; l <= level; l++) n += total(costAt(d, l));
+    return n;
+  };
+  function gunsAt(d, level) {
+    const g = GUNS[d.key];
+    if (!g) return null;
+    const n = spent(d, level);
+    return { attack: Math.floor(n / 1e3 * g[0]), hp: Math.floor(n / 1e3 * g[1]) };
+  }
+  var shieldAt = (d, level) => level <= 0 ? 0 : Math.max(500 * level, Math.floor(spent(d, level) / 1e3 * 60));
+  function repairCost(b) {
+    const share2 = b.hitByPlayer ? 0.1 : (BIG_GUNS.has(b.def.key) ? 0.8 : GROUND.has(b.def.key) ? 0.5 : 0.3) * b.damage / 100;
+    const out = {};
+    for (const [r, n] of Object.entries(costAt(b.def, b.level))) out[r] = Math.ceil(n * share2);
+    return out;
+  }
+  var canRepair = (b) => b.damage > 0 && !b.repairing && (b.hitByPlayer || BIG_GUNS.has(b.def.key) || GROUND.has(b.def.key) || !b.upgrading && !b.pending);
+  function withFragments(seconds, n, bonus, mult) {
+    if (n <= 0) return seconds;
+    return Math.max(1, Math.ceil(seconds * Math.max(0.1, 1 - n * (0.05 + Math.max(0, bonus)) * (1 + Math.max(0, mult)))));
+  }
+  function readyShips(o, now) {
+    if (o.kind !== "build" || o.quantity <= 1 || o.status === "pending") return 0;
+    let n = o.done;
+    const from = o.at ?? o.starts;
+    if (o.status === "in_progress" && from !== null && o.ends !== null && o.ends > from) {
+      const share2 = Math.min(1, Math.max(0, (now - from) / (o.ends - from)));
+      n = Math.max(n, Math.min(o.quantity - 1, Math.floor(o.units + (o.quantity - o.units) * share2)));
+    }
+    return Math.max(0, n - o.done);
+  }
+  var repairTime = (build, n, mult) => Math.max(1, Math.ceil(Math.ceil(build * 0.25) * n * mult));
+  var repairShipTime = (build, n) => Math.max(1, Math.ceil(build * 0.5) * Math.max(1, n));
+  var scrapTime = (build, n, mult) => Math.max(1, Math.ceil(build * n * mult * 0.5));
+  var MAINTENANCE = { miner: 15, ice_drill: 25 };
+  var DEFAULT_VALUES = { ore: 1, silicates: 2, hydrogen: 1.5, alloys: 8, cryoIce: 3, plasmaCore: 6, bioExtract: 10, quantumDust: 6, darkMatter: 6, antimatter: 64 };
+  var worth = (a, values) => RES.reduce((n, r) => n + (a[r] ?? 0) * values[r], 0);
+
+  // src/tables/effects.ts
+  var PLAIN = {
+    terraforming_station: "+1 building slot",
+    diplomatic_embassy: "+2 pact slots",
+    quantum_nexus: "Faster research, builds",
+    trade_hub: "Alliance trade orders",
+    p_shipyard: "More ship types",
+    orbital_dock: "More ship types",
+    aa_turret: "Shoots down shuttles",
+    garrison: "Guards your storage",
+    storage_cloaking: "Hides part of your stock",
+    defense_traps: "Destroys some shuttles",
+    ew_system: "−2% attacker accuracy"
+  };
+  function buildingEffect(b, extra) {
+    const makes = Object.entries(extra).filter(([, n]) => n > 0).map(([r, n]) => `+${full2(n)} ${inText(r)}/h`);
+    if (makes.length) return makes.join(", ");
+    const { def } = b;
+    if (def.key === "research_lab") return `Opens Lab ${b.next} research`;
+    if (def.key === "shield_generator") return `+${full2(shieldAt(def, b.next) - shieldAt(def, b.next - 1))} shield HP`;
+    const guns = gunsAt(def, b.next);
+    if (guns) return `${full2(guns.attack)} atk, ${full2(guns.hp)} HP`;
+    if (PLAIN[def.key]) return PLAIN[def.key];
+    if (def.storage > 0) return `+${full2(def.storage)} storage`;
+    if (def.people > 0) return `+${full2(def.people)} population`;
+    return "";
+  }
+  var PERCENT = {
+    production_bonus: "*",
+    rare_production_bonus: "*",
+    energy_bonus: "energy",
+    solar_energy_bonus: "solar energy",
+    build_speed_bonus: "build speed",
+    storage_bonus: "storage",
+    rare_storage_bonus: "rare storage",
+    population_bonus: "max population",
+    pop_capacity_bonus: "max population",
+    pop_growth_bonus: "population growth",
+    attack_bonus: "attack",
+    laser_attack_bonus: "laser attack",
+    kinetic_attack_bonus: "kinetic attack",
+    plasma_attack_bonus: "plasma attack",
+    missile_attack_bonus: "missile attack",
+    ion_attack_bonus: "ion attack",
+    bomber_attack_bonus: "bomber attack",
+    dreadnought_attack_bonus: "dreadnought attack",
+    planetary_attack_bonus: "planetary siege",
+    ship_hp_bonus: "ship HP",
+    research_speed_bonus: "research speed",
+    shipyard_speed_bonus: "yard speed",
+    ship_cost_bonus: "-ship cost",
+    fleet_size_bonus: "fleet size",
+    ship_speed_bonus: "ship speed",
+    ftl_speed_bonus: "ship speed",
+    fuel_cost_bonus: "-fuel cost",
+    cargo_bonus: "cargo",
+    damage_reduction: "-damage taken",
+    shield_regen_bonus: "shield regen",
+    trade_profit_bonus: "-market fee",
+    garrison_bonus: "garrison",
+    planetary_defense_bonus: "planetary defense",
+    ship_shield_bonus: "ship shields",
+    nanobot_repair_bonus: "hull repair",
+    phase_shield_dodge: "dodge",
+    fleet_tactics_bonus: "first-round attack",
+    armor_pierce: "piercing",
+    torpedo_bonus: "missiles vs capitals",
+    ion_disable_chance: "shield disable",
+    aa_intercept_bonus: "AA intercept",
+    counter_intel_bonus: "counter-intel",
+    transport_speed_bonus: "transport speed",
+    building_hp_bonus: "building HP",
+    morale_loss_reduction: "-morale loss",
+    cyber_attack_bonus: "cyber attack",
+    shuttle_cargo_bonus: "shuttle cargo",
+    trade_commission_bonus: "-market commission"
+  };
+  var COUNT = { colony_slots: "colony slot", moon_slots: "moon slot", fleet_slots: "fleet slot", carrier_hangar_bonus: "hangar slot" };
+  function one2(e) {
+    if (e.type.startsWith("unlock_")) return `Unlocks ${words(e.building || e.ship || e.feature)}`;
+    const what = COUNT[e.type];
+    if (what) {
+      const n = e.slots || e.value;
+      return `+${full2(n)} ${what}${n === 1 ? "" : "s"}`;
+    }
+    if (e.type === "jump_cooldown_reduction" && e.value > 0) return `−${span(e.value)} jump cooldown`;
+    if (e.type === "probe_range_bonus" && e.value > 0) return `+${full2(e.value)} probe range`;
+    const name = PERCENT[e.type];
+    if (!name) return words(e.type);
+    const pct = +(Math.abs(e.value) * 100).toFixed(1);
+    if (!pct) return "";
+    if (name === "*") {
+      const r = resOf(e.resource);
+      return `+${pct}% ${r ? inText(r) : words(e.resource)}`;
+    }
+    return name.startsWith("-") ? `−${pct}% ${name.slice(1)}` : `+${pct}% ${name}`;
+  }
+  function techEffect(t) {
+    const news = t.level > 0 ? t.effects.filter((e) => !e.type.startsWith("unlock_")) : t.effects;
+    return news.map(one2).filter(Boolean).join(", ");
+  }
+
+  // src/tables/model.ts
+  var SECTIONS = [["ready", "Ready to start"], ["short", "Short of resources"], ["lock", "Unavailable"], ["on", "Under way on other planets"], ["done", "Completed"], ["hid", "Hidden"]];
+  var LOSES_10 = "You get 90% of the resources back. 10% are lost.";
+  var lacks = (cost, have) => Object.entries(cost).some(([r, n]) => n > Math.floor(have[r] ?? 0));
+  var missing = (cost, have) => Object.fromEntries(Object.entries(cost).map(([r, n]) => [r, n - Math.floor(have[r] ?? 0)]).filter(([, n]) => Number(n) > 0));
+  var share = (from, to, now) => from === null || to === null || to <= from ? null : Math.min(1, Math.max(0, (now - from) / (to - from)));
+
+  // src/tables/buildings.ts
+  var CATS = { resource: "Resource", energy: "Energy", storage: "Utility", utility: "Utility", military: "Military", defense: "Defense" };
+  var CAT_LIST = ["Resource", "Energy", "Utility", "Military", "Defense"];
+  function unmet(n, c) {
+    if (n.type === "building") {
+      const b = c.planet.buildings.find((x) => x.def.key === n.key);
+      return (b?.level ?? 0) >= n.level ? null : `Needs ${n.key === "research_lab" ? "Lab" : b?.def.name ?? words(n.key)} ${n.level}`;
+    }
+    if (n.type === "research") {
+      if (!c.research) return null;
+      const t = c.research.techs.find((x) => x.key === n.key);
+      return t && t.level >= n.level ? null : `Needs ${t?.name ?? words(n.key)}${n.level > 1 ? ` ${n.level}` : ""}`;
+    }
+    if (n.type === "zone") return n.zones.includes(c.planet.zone) ? null : `Needs ${and(n.zones.map(words))}`;
+    if (n.type === "role") return "Leader or deputy";
+    return n.key ? `Needs ${words(n.key)}` : null;
+  }
+  function locked(b, c) {
+    if (c.planet.zone === "sentinel" && b.def.category === "defense") return ["Sentinel Space"];
+    if (b.def.disabled) return [b.def.disabled === "rareExtractorPlanetTypeRestricted" ? "Wrong planet" : "Not on this planet"];
+    if (b.level > 0) return null;
+    const at = c.elsewhere.get(b.def.key);
+    if (at && !b.levels.length) return [`Built on ${at}`];
+    if (b.def.met) return null;
+    const why = b.def.needs.map((n) => unmet(n, c)).filter((x) => !!x);
+    return why.length ? why : ["Requirements not met"];
+  }
+  function queue2(c) {
+    const all = c.planet.buildings.flatMap((b) => b.levels.map((l) => ({ b, l, active: l.status === "in_progress" || l.status === "paused" && b.upgrading })));
+    all.sort((x, y) => Number(y.active) - Number(x.active) || x.l.id - y.l.id);
+    let free2 = null;
+    return all.map(({ b, l, active }) => {
+      const down = l.target < b.level;
+      const hold = l.status === "paused";
+      const length = levelTime(b, l.target, c.planet.speed) * 1e3;
+      const starts = active ? b.started ?? (l.ends === null ? null : l.ends - length) : free2;
+      const ends = l.ends ?? (starts === null || hold ? null : starts + length);
+      free2 = hold ? null : ends;
+      const higher = b.levels.map((x) => x.target).filter((t) => t > l.target).sort((x, y) => x - y);
+      const also = higher.length ? `${higher.length > 1 ? "Levels" : "Level"} ${and(higher.map(String))} in the queue ${higher.length > 1 ? "are" : "is"} cancelled too, with a full refund.` : "";
+      const begun = active || hold || starts !== null && starts <= c.now;
+      const loses = [begun ? LOSES_10 : "", also].filter(Boolean).join(" ");
+      const job = active && !down && c.jobs?.alliance ? c.jobs.jobs.find((j) => j.building === b.def.id && j.planet === c.planet.id) : void 0;
+      return {
+        id: `b${l.id}`,
+        name: b.def.name,
+        label: down ? `demolish to level ${l.target}` : l.target === b.level ? "repair" : `level ${l.target}`,
+        art: { kind: "buildings", key: b.def.key },
+        active: active || hold,
+        starts,
+        ends,
+        pct: active ? share(starts, ends, c.now) : null,
+        ...hold ? { paused: b.paused ? "Paused for repair" : "Paused" } : {},
+        ...helpOf(job, { building: b.def.id }),
+        ...down ? {} : { cancel: { id: l.id, ...loses ? { loses } : {} } }
+      };
+    });
+  }
+  function helpOf(job, what) {
+    if (!job) return {};
+    const n = job.there + job.coming;
+    if (!n) return job.asked ? { note: "Your allies can see your request" } : { help: what };
+    const saved = job.saved >= 6e4 ? ` Allies saved ${savedText(job.saved)}.` : "";
+    return { note: (job.full ? "No more brigades needed." : `Brigades: ${job.there} here, ${job.coming} on the way.`) + saved };
+  }
+  var savedText = (ms) => {
+    const m = Math.floor(ms / 6e4);
+    return m >= 1440 ? `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h` : m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+  };
+  function row2(b, c) {
+    const p = c.planet;
+    const { def } = b;
+    const waiting2 = b.levels.length > 0 || b.upgrading || b.pending;
+    const maxed = def.maxLevel > 0 && b.next > def.maxLevel;
+    if (maxed && waiting2) return null;
+    const why = maxed ? null : locked(b, c);
+    const extra = maxed ? {} : gain(b, p);
+    const out = {
+      id: def.id,
+      own: b.id,
+      key: def.key,
+      name: def.name,
+      cat: CATS[def.category] ?? "Utility",
+      text: def.text,
+      section: "ready",
+      level: maxed ? [b.level] : [b.next - 1, b.next],
+      effect: maxed ? "" : buildingEffect(b, extra),
+      cost: maxed ? {} : b.cost ?? {},
+      time: maxed ? 0 : b.time ?? 0,
+      busy: waiting2
+    };
+    if (!maxed) {
+      out.energy = energyGain(b, p);
+      const pay = worth(extra, c.values);
+      const price = worth(out.cost, c.values);
+      if (pay > 0 && price > 0) out.roi = price / pay / 24;
+      if (out.energy > 0 && price > 0) out.perEnergy = price / out.energy;
+    }
+    if (b.level > 0 && !waiting2 && !b.arc) {
+      if (b.one) out.one = b.one;
+      if (b.all && b.level > 1) out.all = b.all;
+    }
+    const full3 = p.queued >= p.queueMax;
+    if (b.damage > 0 && !maxed && !why) {
+      out.effect = `Damaged ${Math.round(b.damage)}%`;
+      delete out.roi;
+      delete out.perEnergy;
+    }
+    if (c.hidden.has(def.id)) out.section = "hid";
+    else if (b.damage > 0 && canRepair(b)) {
+      out.cost = repairCost(b);
+      out.time = 0;
+      out.effect = `Damaged ${Math.round(b.damage)}%`;
+      out.section = lacks(out.cost, c.have) ? "short" : "ready";
+      out.button = out.section === "short" ? { does: "bring", label: "Bring missing" } : { does: "repair", label: "Repair" };
+    } else if (maxed) out.section = "done";
+    else if (why) {
+      out.section = "lock";
+      out.why = why[0];
+      if (why.length > 1) out.whyFull = why.join(". ");
+    } else if (b.repairing) out.why = "Being repaired";
+    else if (b.damage > 0) out.why = "Damaged";
+    else {
+      out.section = lacks(out.cost, c.have) ? "short" : "ready";
+      out.button = out.section === "short" ? { does: "bring", label: "Bring missing" } : full3 ? { does: "start", label: "Queue full", off: `${p.queued} of ${p.queueMax} in the queue` } : { does: "start", label: p.queued ? "Queue" : b.level ? "Upgrade" : "Build" };
+    }
+    return out;
+  }
+  function best(rows, of) {
+    const l = rows.filter((r) => r[of] !== void 0 && !r.busy && !ONE_PER_EMPIRE.has(r.key) && (r.section === "ready" || r.section === "short")).sort((a, b) => a[of] - b[of]);
+    if (l.length > 1) l[0].best = true;
+  }
+  function buildingsPage(c) {
+    const p = c.planet;
+    const open = (b) => b.level > 0 || b.def.met;
+    const order2 = (b) => {
+      const i = CAT_LIST.indexOf(CATS[b.def.category] ?? "");
+      return i < 0 ? 9 : i;
+    };
+    const list3 = [...p.buildings].sort((a, b) => Number(open(b)) - Number(open(a)) || order2(a) - order2(b) || a.def.id - b.def.id);
+    const rows = list3.map((b) => row2(b, c)).filter((r) => !!r);
+    best(rows, "roi");
+    best(rows.filter((r) => r.cat === "Energy"), "perEnergy");
+    return {
+      title: `${p.name} Buildings`,
+      cats: CAT_LIST,
+      rows,
+      cards: queue2(c),
+      facts: [
+        ...p.max ? [{ bold: `${p.used} of ${p.max}`, text: "slots", after: true, warn: p.used >= p.max - 1 }] : [],
+        { text: "Energy", bold: `${p.energy > 0 ? "+" : ""}${p.energy.toLocaleString("en-US").replace("-", "−")}`, warn: p.energy < 0 }
+      ]
+    };
+  }
+
+  // src/tables/relied.ts
+  var PLACES = [
+    { id: "buildings", page: "/buildings", selector: ".buildings-page" },
+    { id: "research", page: "/research", selector: ".research-page" },
+    { id: "shipyard", page: "/shipyard", selector: ".shipyard-page" }
+  ];
+  var TABS = [
+    { id: "economy", page: "/research", selector: 'button[data-hint="research-branch:economy"]', label: /economy/i },
+    { id: "artifacts", page: "/research", selector: 'button[data-hint="research-branch:artifacts"]', label: /artifacts/i },
+    { id: "recycling", page: "/research", selector: 'button[data-hint="research-branch:recycling"]', label: /recycling/i },
+    { id: "projects", page: "/research", selector: 'button[data-hint="research-branch:projects"]', label: /projects/i }
+  ];
+  function findRelied(doc2, r) {
+    const all = doc2.querySelectorAll(r.selector);
+    if (all.length !== 1) return { problem: all.length ? "more than one" : "missing" };
+    const english = !doc2.documentElement.lang || doc2.documentElement.lang.startsWith("en");
+    if (r.label && english && !r.label.test(all[0].textContent ?? "")) return { problem: "another label" };
+    return { ok: all[0] };
+  }
+
+  // src/tables/research.ts
+  var CATS2 = { military: "Military", economy: "Economy", science: "Science" };
+  function locked2(t, c, lab, arc) {
+    if (t.key === "ark") return ["Alliance project"];
+    const why = [];
+    if (lab < t.lab) why.push(`Needs Lab ${t.lab}`);
+    for (const n of t.needs) {
+      if (n.type !== "research") continue;
+      const had = c.research.techs.find((x) => x.key === n.key);
+      const level = had && (had.status === "completed" || had.level >= 1) ? had.level : 0;
+      if (level < n.level) why.push(`Needs ${had?.name ?? words(n.key)}${n.level > 1 ? ` ${n.level}` : ""}`);
+    }
+    if (!t.eraOpen) why.push(`Needs Era ${t.era}`);
+    if (arc) why.push("Lab is on the Arc");
+    return why.length ? why : null;
+  }
+  function researchPage(c) {
+    const lab = c.planet.buildings.find((b) => b.def.key === "research_lab");
+    const level = lab?.level ?? 0;
+    const running2 = c.research.running.find((r) => r.planet === c.planet.id);
+    const techs = c.research.techs.filter((t) => !(t.key === "ark" && c.research.arcHidden));
+    const list3 = techs.map((t, i) => ({ t, i })).sort((a, b) => Number(b.t.eraOpen) - Number(a.t.eraOpen) || a.t.lab - b.t.lab || a.i - b.i).map((x) => x.t);
+    const rows = [];
+    for (const t of list3) {
+      const on = c.research.running.find((r2) => r2.id === t.id);
+      if (on && on.planet === c.planet.id) continue;
+      const time3 = t.key === "ark" ? t.time : Math.ceil(t.time * c.research.speed);
+      const r = {
+        id: t.id,
+        key: t.key,
+        name: t.name,
+        cat: CATS2[t.branch] ?? words(t.branch),
+        section: "ready",
+        text: t.text,
+        level: t.done ? [t.level] : [t.level, t.level + 1],
+        effect: t.done ? "" : techEffect(t),
+        cost: t.done ? {} : t.cost,
+        time: t.done ? 0 : withFragments(time3, c.fragments.get(t.id) ?? 0, c.research.fragBonus, c.research.fragMult),
+        lab: t.lab,
+        labShort: !t.done && level < t.lab
+      };
+      const why = t.done || on ? null : locked2(t, c, level, !!lab?.arc);
+      if (c.hidden.has(t.id)) r.section = "hid";
+      else if (t.done) r.section = "done";
+      else if (on) {
+        r.section = "on";
+        r.why = `On ${on.planetName}`;
+      } else if (why) {
+        r.section = "lock";
+        r.why = why[0];
+        if (why.length > 1) r.whyFull = why.join(". ");
+      } else if (lacks(t.cost, c.have)) {
+        r.section = "short";
+        r.button = { does: "bring", label: "Bring missing" };
+      } else r.button = { does: "start", label: "Research", ...running2 ? { off: `${running2.name} is running here` } : {} };
+      rows.push(r);
+    }
+    return {
+      title: `${c.planet.name} Research`,
+      cats: ["Military", "Economy", "Science"],
+      rows,
+      cards: running2 ? [card(running2, c)] : [],
+      facts: [{ text: "Lab", bold: String(level) }, { bold: `${techs.filter((t) => t.done).length} of ${techs.length}`, text: "finished", after: true }]
+    };
+  }
+  function card(r, c) {
+    const t = c.research.techs.find((x) => x.id === r.id);
+    const hold = r.status === "paused";
+    const job = c.jobs?.alliance ? c.jobs.jobs.find((j) => j.research === r.id) : void 0;
+    return {
+      id: `r${r.id}`,
+      name: r.name || (t?.name ?? ""),
+      label: `level ${(t?.level ?? 0) + 1}`,
+      art: { kind: "research", key: r.key },
+      active: true,
+      starts: r.starts,
+      ends: hold ? null : r.ends,
+      pct: hold ? null : share(r.starts, r.ends, c.now),
+      ...hold ? { paused: r.pause === "lab_upgrading" ? "Paused while the lab is upgrading" : "Paused" } : {},
+      ...hold ? {} : helpOf(job, { research: r.id }),
+      cancel: { id: r.id, loses: LOSES_10 }
+    };
+  }
+
+  // src/tables/ships.ts
+  var CATS3 = { combat: "Combat", utility: "Civil", recon: "Recon", special: "Special" };
+  var SIZES = ["small", "medium", "large", "capital"];
+  var LIGHT_YARD = "Planetary Shipyard";
+  var HEAVY_YARD = "Orbital Shipyard";
+  var times = (a, n) => Object.fromEntries(Object.entries(a).map(([r, x]) => [r, x * n]));
+  var paid = (s, have) => Math.min(1e5, ...Object.entries(s.cost).filter(([, n]) => n > 0).map(([r, n]) => Math.floor(Math.floor(have[r] ?? 0) / n)));
+  function dismantled(s, n, y) {
+    const back = {};
+    for (const [r, c] of Object.entries(s.cost)) {
+      const x = Math.floor(c * 0.5) * n;
+      if (x) back[r] = x;
+    }
+    return { back, seconds: scrapTime(s.time, n, y.scrapSpeed[s.size === "large" ? 1 : 0]) };
+  }
+  function orders(list3, yard, c) {
+    const sorted2 = [...list3].sort((a, b) => Number(b.status !== "pending") - Number(a.status !== "pending"));
+    let free2 = null;
+    return sorted2.map((o) => {
+      const active = o.status !== "pending";
+      const hold = o.status === "paused";
+      const starts = active ? o.starts : o.starts ?? free2;
+      const ship2 = o.kind === "build" ? c.yard.ships.find((s) => s.key === o.key) : void 0;
+      free2 = o.ends ?? (ship2 && starts !== null && !hold ? starts + Math.ceil(ship2.time * c.yard.speed[yard === HEAVY_YARD ? 1 : 0]) * o.quantity * 1e3 : null);
+      const begun = active || starts !== null && starts <= c.now;
+      const collect = readyShips(o, c.now);
+      return {
+        id: `s${o.id}`,
+        name: o.name || words(o.key),
+        label: `${o.kind === "repair" ? "repair " : o.kind === "scrap" ? "dismantle " : ""}×${o.quantity.toLocaleString("en-US")}`,
+        art: { kind: "shipyard", key: o.key },
+        yard,
+        active,
+        starts,
+        ends: hold ? null : o.ends,
+        pct: active && !hold ? share(o.starts, o.ends, c.now) : null,
+        ...hold ? { paused: "Paused" } : {},
+        ...collect ? { collect } : {},
+        // The game has no Cancel for these two either.
+        ...hold || o.kind === "scrap" ? {} : { cancel: { id: o.id, ...begun ? { loses: `You get 90% of the resources back for ${o.kind === "repair" ? "the repair" : "ships that are not finished"}. 10% are lost.${o.kind === "build" && o.quantity > 1 ? " Finished ships stay." : ""}` } : {} } }
+      };
+    });
+  }
+  function damaged2(c) {
+    const y = c.yard;
+    return (c.here?.ships ?? []).filter((x) => x.damaged > 0).map((x) => {
+      const s = y.ships.find((d) => d.id === x.id || d.key === x.key);
+      const base = { id: `d${x.id}`, name: x.name || (s?.name ?? words(x.key)), label: `${x.damaged.toLocaleString("en-US")} damaged`, art: { kind: "shipyard", key: x.key }, active: false, hurt: true, starts: null, ends: null, pct: null };
+      const each = MAINTENANCE[x.key];
+      if (each) {
+        const cost2 = { alloys: each * x.damaged };
+        return { ...base, cost: cost2, fix: { label: "Maintain", ship: x.id, quantity: x.damaged, method: "maintain", ...lacks(cost2, c.have) ? { off: "Not enough resources" } : {} } };
+      }
+      if (!s || !Object.keys(s.repair).length) return base;
+      const heavy = s.size === "large" ? 1 : 0;
+      const lane = y.repairShips;
+      const method = y.repairOpen[heavy] || !(lane.free > 0 || lane.busy) || lane.queued >= lane.max ? "shipyard" : "repair_ship";
+      const cost = times(s.repair, x.damaged);
+      const off = method === "shipyard" && !y.repairOpen[heavy] ? "The shipyard is busy" : lacks(cost, c.have) ? "Not enough resources" : "";
+      return { ...base, cost, seconds: method === "shipyard" ? repairTime(s.time, x.damaged, y.repairSpeed[heavy]) : repairShipTime(s.time, x.damaged), fix: { label: "Repair", ship: x.id, quantity: x.damaged, method, ...off ? { off } : {} } };
+    });
+  }
+  function row3(s, c) {
+    const y = c.yard;
+    const heavy = s.size === "large";
+    const capital = s.size === "capital";
+    const here = c.here?.ships.find((x) => x.id === s.id || x.key === s.key)?.quantity ?? 0;
+    const { free: free2, population } = c.planet;
+    const money = paid(s, c.have);
+    const crewed = (people) => s.crew > 0 ? Math.floor(people / s.crew) : Infinity;
+    const most = Math.max(0, Math.min(money, crewed(free2) || crewed(population)));
+    const queue3 = heavy ? y.heavy : y.light;
+    const yardLevel = c.planet.buildings.find((b) => b.def.key === (heavy ? "orbital_dock" : "p_shipyard"))?.level ?? 0;
+    const facts = [s.shield ? `${s.shield.toLocaleString("en-US")} shield.` : "", [s.weapon && `${words(s.weapon)} weapon`, s.armor && `${s.weapon ? s.armor : words(s.armor)} armor`].filter(Boolean).join(", ")].filter(Boolean).join(" ");
+    const r = {
+      id: s.id,
+      key: s.key,
+      name: s.name,
+      cat: CATS3[s.group] ?? words(s.group),
+      section: "ready",
+      text: `${facts}${facts ? ". " : ""}${s.text}`,
+      level: [0],
+      effect: "",
+      cost: s.cost,
+      time: capital ? 0 : Math.ceil(s.time * y.speed[heavy ? 1 : 0]),
+      ship: { here, hp: s.hp, shield: s.shield, attack: s.attack, speed: s.speed, cargo: s.cargo, crew: s.crew, crewShort: s.crew > free2, most, free: free2, people: population, capital, heavy, scrap: here > 0 && !capital && yardLevel >= s.yardLevel && queue3.length < y.max }
+    };
+    if (c.hidden.has(s.id)) r.section = "hid";
+    else if (capital) {
+      r.section = "lock";
+      r.why = "Moon Dockyard";
+    } else if (!s.open) {
+      r.section = "lock";
+      const why = [...s.yardMet ? [] : [`Needs ${s.yardName || (heavy ? HEAVY_YARD : LIGHT_YARD)} ${s.yardLevel}`], ...s.researchMet ? [] : s.needNames.map((n) => `Needs ${words(n)}`)];
+      r.why = why[0] ?? "Requirements not met";
+      if (why.length) r.whyFull = why.join(". ");
+    } else if (money < 1) {
+      r.section = "short";
+      r.button = { does: "bring", label: "Bring missing" };
+    } else if (s.crew > population) {
+      r.section = "short";
+      r.why = "Not enough workers";
+    } else r.button = queue3.length >= y.max ? { does: "build", label: "Queue full", off: `${queue3.length} of ${y.max} in the queue` } : { does: "build", label: "Build" };
+    return r;
+  }
+  function shipyardPage(c) {
+    const y = c.yard;
+    const list3 = [...y.ships].sort((a, b) => SIZES.indexOf(a.size) - SIZES.indexOf(b.size) || a.order - b.order || a.id - b.id);
+    const level = (key2) => c.planet.buildings.find((b) => b.def.key === key2)?.level ?? 0;
+    return {
+      title: `${c.planet.name} Shipyard`,
+      cats: ["Combat", "Civil", "Recon", "Special"],
+      rows: list3.map((s) => row3(s, c)),
+      cards: [...orders(y.light, LIGHT_YARD, c), ...orders(y.heavy, HEAVY_YARD, c), ...orders(y.lane, "Repair Ships", c), ...damaged2(c)],
+      facts: [{ text: LIGHT_YARD, bold: String(level("p_shipyard")) }, { text: HEAVY_YARD, bold: String(level("orbital_dock")) }, { bold: c.planet.free.toLocaleString("en-US"), text: "free workers", after: true, warn: c.planet.free <= 0 }]
+    };
+  }
+
+  // src/tables/view.ts
+  var PAGES = [["buildings", "Buildings"], ["research", "Research"], ["shipyard", "Shipyard"]];
+  var newUi = () => ({ cat: "All", find: "", sort: "", dir: 1, open: /* @__PURE__ */ new Set(), shut: /* @__PURE__ */ new Set(["done", "hid"]), amounts: /* @__PURE__ */ new Map(), fragments: /* @__PURE__ */ new Map(), tab: "" });
+  var STILL_MS = 400;
+  function h(doc2, tag, cls, a, ...kids) {
+    const e = doc2.createElement(tag);
+    if (cls) e.className = cls;
+    if (tag === "button") e.setAttribute("type", "button");
+    for (const [k, v] of Object.entries(a)) {
+      if (typeof v === "function") e.addEventListener(k, v);
+      else if (v === true) e.setAttribute(k, "");
+      else if (v !== false && v !== void 0) e.setAttribute(k, String(v));
+    }
+    for (const k of kids) if (k || k === "") e.append(k);
+    return e;
+  }
+  var costs = (width) => ["ore", "silicates", "hydrogen", "alloys"].map((r) => ({ name: RES_NAMES[r], key: `c:${r}`, width, res: r }));
+  var COLS = {
+    buildings: [
+      { name: "Building", key: "name", width: 216, left: true },
+      { name: "Level", key: "level", width: 74, left: true },
+      { name: "Effect", key: "fx", width: 176, left: true },
+      { name: "Energy", key: "energy", width: 68 },
+      ...costs(72),
+      { name: "Time", key: "time", width: 82 },
+      { name: "ROI", key: "roi", width: 80, tip: "Return on investment: how many days until the extra output has paid for the upgrade. Uses your resource values configured" },
+      { name: "", key: "act", width: 132 }
+    ],
+    research: [{ name: "Research", key: "name", width: 212, left: true }, { name: "Level", key: "level", width: 56, left: true }, { name: "Effect", key: "fx", width: 194, left: true }, { name: "Lab", key: "lab", width: 42 }, ...costs(68), { name: "Rare", key: "rare", width: 160 }, { name: "Time", key: "time", width: 78 }, { name: "", key: "act", width: 138 }],
+    shipyard: [{ name: "Ship", key: "name", width: 204, left: true }, { name: "Here", key: "here", width: 46 }, { name: "HP", key: "hp", width: 66 }, { name: "Attack", key: "attack", width: 62 }, { name: "Speed", key: "speed", width: 58 }, { name: "Cargo", key: "cargo", width: 55 }, ...costs(57), { name: "Rare", key: "rare", width: 124 }, { name: "Crew", key: "crew", width: 52 }, { name: "Time", key: "time", width: 74 }, { name: "", key: "act", width: 164 }]
+  };
+  var rares = (c) => Object.entries(c).filter(([r]) => RARE.has(r));
+  function sortValue(r, k) {
+    if (k === "name") return r.name;
+    if (k === "level") return r.level[0];
+    if (k === "fx") return r.perEnergy ?? r.effect;
+    if (k === "rare") return rares(r.cost).reduce((n, [, x]) => n + x, 0);
+    if (k.startsWith("c:")) return r.cost[k.slice(2)] ?? 0;
+    if (k === "time") return r.time;
+    if (k === "energy" || k === "roi" || k === "lab") return r[k] ?? Infinity;
+    return r.ship?.[k] ?? 0;
+  }
+  function sorted(rows, ui) {
+    if (!ui.sort) return rows;
+    const empty = (v) => v === "" || v === Infinity;
+    return [...rows].sort((a, b) => {
+      const x = sortValue(a, ui.sort);
+      const y = sortValue(b, ui.sort);
+      if (empty(x) || empty(y)) return Number(empty(x)) - Number(empty(y));
+      if (typeof x !== typeof y) return typeof x === "number" ? -1 : 1;
+      return (typeof x === "string" ? x.localeCompare(y) : x - y) * ui.dir;
+    });
+  }
+  var View = class {
+    root;
+    doc;
+    act;
+    have;
+    now;
+    parts = /* @__PURE__ */ new Map();
+    tip;
+    away = null;
+    say;
+    sayTimer = null;
+    cards = [];
+    /** What was where, and when that last changed. A click right after may have been aimed at another button. */
+    layout = "";
+    moved = 0;
+    constructor(doc2, act, have, now) {
+      this.doc = doc2;
+      this.act = act;
+      this.have = have;
+      this.now = now;
+      this.root = h(doc2, "div", "nlc-t", {});
+      for (const [name, tag, cls] of [["pick", "div", "t-seg t-top"], ["head", "header", "t-panel t-head"], ["queue", "section", "t-queue"], ["tools", "div", "t-panel t-tools"], ["table", "div", "t-panel t-scroll"]]) {
+        const at = h(doc2, tag, cls, {});
+        this.parts.set(name, { at, was: "" });
+        this.root.append(at);
+      }
+      this.parts.get("queue").at.setAttribute("aria-label", "Queue");
+      this.say = h(doc2, "div", "t-say", { role: "status", hidden: true });
+      this.root.append(this.say);
+      this.tip = h(doc2, "div", "nlc-t-tip", { hidden: true, role: "tooltip" });
+      this.root.addEventListener("pointerover", this.over);
+      this.root.addEventListener("focusin", this.focused);
+      this.root.addEventListener("pointerleave", () => this.hideSoon());
+      this.tip.addEventListener("pointerenter", () => this.stay());
+      this.tip.addEventListener("pointerleave", () => this.hideSoon());
+      this.root.addEventListener("keydown", (e) => {
+        if (e.target instanceof HTMLInputElement) e.stopPropagation();
+      });
+      this.root.addEventListener("keydown", (e) => {
+        if (e.repeat && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+      doc2.addEventListener("scroll", this.hideTip, true);
+    }
+    remove() {
+      this.doc.removeEventListener("scroll", this.hideTip, true);
+      const win2 = this.doc.defaultView;
+      if (this.away !== null) win2?.clearTimeout(this.away);
+      if (this.sayTimer !== null) win2?.clearTimeout(this.sayTimer);
+      this.tip.remove();
+      this.root.remove();
+    }
+    /** A short message at the foot of the page. Refusals stay longer. */
+    tell(text, bad = false) {
+      const win2 = this.doc.defaultView;
+      if (this.sayTimer !== null) win2.clearTimeout(this.sayTimer);
+      this.say.textContent = text;
+      this.say.classList.toggle("bad", bad);
+      this.say.hidden = false;
+      this.sayTimer = win2.setTimeout(() => {
+        this.say.hidden = true;
+      }, bad ? 9e3 : 4e3);
+    }
+    /** True while the player has a list open, which drawing again would close. */
+    get inUse() {
+      return this.doc.activeElement instanceof HTMLSelectElement && this.root.contains(this.doc.activeElement);
+    }
+    draw(s) {
+      const { ui, model } = s;
+      this.part("pick", [s.page], () => PAGES.map(([id, name]) => h(this.doc, "button", "", { "aria-pressed": String(id === s.page), "data-k": `page:${id}`, click: () => this.act.page(id) }, name)));
+      this.part("head", [s.page, model?.title, model?.facts], () => {
+        const art = h(this.doc, "div", "t-art", {});
+        art.style.backgroundImage = `url(${headArt(s.page)})`;
+        const name = PAGES.find(([id]) => id === s.page)[1];
+        return [art, h(this.doc, "h1", "", {}, model?.title ?? name), h(this.doc, "div", "t-facts", {}, ...(model?.facts ?? []).map((f) => {
+          const b = h(this.doc, "b", f.warn ? "w" : "", {}, f.bold);
+          return f.after ? h(this.doc, "span", "", {}, b, ` ${f.text}`) : h(this.doc, "span", "", {}, `${f.text} `, b);
+        }))];
+      });
+      this.cards = model?.cards ?? [];
+      this.part("queue", [this.cards.map((c) => ({ ...c, pct: 0 })), s.planetType, s.busy, this.cards.map((c) => c.cost ? this.lacking(c.cost) : 0)], () => this.queue(s));
+      this.parts.get("queue").at.hidden = !this.cards.length;
+      this.part("tools", [s.page, s.mode, ui.cat, ui.tab, s.tabs, model?.cats], () => this.tools(s));
+      const table = this.parts.get("table").at;
+      table.hidden = s.mode !== "table";
+      if (s.mode === "table") this.part("table", [s.page, model?.rows.map((r) => r.ship ? { ...r, ship: { ...r.ship, most: 0 } } : r), model ? 1 : 0, ui.cat, ui.find, ui.sort, ui.dir, [...ui.open], [...ui.shut], [...ui.fragments], s.fragments, s.canPlan, s.busy, model?.rows.map((r) => this.lacking(r.cost))], () => this.table(s));
+      const layout = JSON.stringify([s.mode, this.cards.map((c) => c.id), [...ui.open], [...ui.shut], [...table.querySelectorAll("tr")].map((r) => r.dataset.row ?? r.className)]);
+      if (layout !== this.layout) {
+        this.layout = layout;
+        this.moved = Date.now();
+      }
+      this.tick();
+    }
+    /** True while the player points at the table or is in it with the keyboard. Rows must then stay where they are. */
+    get inHand() {
+      const table = this.parts.get("table").at;
+      return table.matches(":hover") || !!table.querySelector(":focus-visible");
+    }
+    /** Which of these amounts are more than the planet holds, as one short text to compare with. */
+    lacking(c) {
+      const have = this.have();
+      return Object.entries(c).filter(([r, n]) => n > Math.floor(have[r] ?? 0)).map(([r]) => r).join();
+    }
+    /** Builds a part again only when what it shows has changed. Keeps the focus and what is being typed. */
+    part(name, from, build) {
+      const p = this.parts.get(name);
+      const now = JSON.stringify(from);
+      if (now === p.was) return;
+      p.was = now;
+      const old = p.at.contains(this.doc.activeElement) ? this.doc.activeElement : null;
+      const key2 = old?.dataset.k;
+      const caret = old instanceof HTMLInputElement ? [old.selectionStart, old.selectionEnd] : null;
+      const kids = build().filter((k) => !!k);
+      p.at.replaceChildren(...kids);
+      if (!this.tip.hidden) this.hideTip();
+      if (!key2) return;
+      const again = p.at.querySelector(`[data-k="${CSS.escape(key2)}"]`);
+      again?.focus({ preventScroll: true });
+      if (caret && again instanceof HTMLInputElement) again.setSelectionRange(caret[0], caret[1]);
+    }
+    /** The clocks and bars. Runs once a second and changes only text and widths. */
+    tick() {
+      const now = this.now();
+      for (const e of this.root.querySelectorAll("[data-ends]")) {
+        const left = Math.round((Number(e.dataset.ends) - now) / 1e3);
+        const text = left > 0 ? span(left) : "Finishing";
+        if (e.textContent !== text) e.textContent = text;
+      }
+      for (const e of this.root.querySelectorAll("[data-from]")) {
+        const from = Number(e.dataset.from);
+        e.style.width = `${Math.min(100, Math.max(0, (now - from) / (Number(e.dataset.to) - from) * 100)).toFixed(1)}%`;
+      }
+    }
+    img(src, alt) {
+      const i = h(this.doc, "img", "", { src, alt, loading: "lazy", decoding: "async" });
+      i.addEventListener("error", () => {
+        i.style.visibility = "hidden";
+      }, { once: true });
+      return i;
+    }
+    /** A button that can't be used now still takes the focus and shows why on hover. */
+    button(cls, k, text, click, off = false) {
+      return h(this.doc, "button", `go${cls ? ` ${cls}` : ""}`, { "data-k": k, "aria-disabled": off ? "true" : void 0, "data-tip": typeof off === "string" && off ? off : void 0, click: (e) => {
+        const { detail } = e;
+        if (off || detail > 1 || detail === 1 && Date.now() < this.moved + STILL_MS) return;
+        click();
+      } }, text);
+    }
+    /** An amount with its picture, red when the planet holds less. */
+    amount(r, n, text) {
+      return h(this.doc, "span", `rare${n > Math.floor(this.have()[r] ?? 0) ? " short" : ""}`, { "data-tip": `${full2(n)} ${inText(r)}`, "data-res": r, "data-n": n }, this.img(resArt(r), RES_NAMES[r]), text);
+    }
+    queue(s) {
+      const active = this.cards.filter((c) => c.active).length;
+      const yards = [...new Set(this.cards.map((c) => c.yard).filter((y) => !!y))];
+      const card2 = (c) => this.card(c, s, active === 1 && !c.yard);
+      return [...yards.map((y) => h(this.doc, "section", "yard", {}, h(this.doc, "h2", "", {}, y), ...this.cards.filter((c) => c.yard === y).map(card2))), ...this.cards.filter((c) => !c.yard).map(card2)];
+    }
+    card(c, s, wide) {
+      const { doc: doc2 } = this;
+      const now = this.now();
+      const time3 = c.hurt ? c.seconds ? span(c.seconds) : "" : c.paused ? c.paused : c.active ? h(doc2, "span", "", { "data-ends": c.ends ?? void 0 }) : c.starts !== null && c.ends !== null ? span((c.ends - c.starts) / 1e3) : "";
+      const at = c.hurt || c.paused ? "" : c.active ? c.ends === null ? "" : when(c.ends, now) : c.starts === null ? "Waiting" : `Starts ${when(c.starts, now)}`;
+      return h(
+        doc2,
+        "div",
+        `q${c.hurt ? " hurt" : c.active ? ` now${wide ? " wide" : ""}` : ""}`,
+        { "data-card": c.id },
+        this.img(itemArt(c.art.kind, c.art.key, s.planetType), ""),
+        h(doc2, "div", "", {}, h(doc2, "strong", "", {}, c.name, h(doc2, "span", "", {}, c.label)), c.note && h(doc2, "p", "", {}, c.note), c.cost && h(doc2, "p", "", {}, ...Object.entries(c.cost).map(([r, n]) => this.amount(r, n, full2(n))))),
+        h(doc2, "div", "t", {}, time3, at && h(doc2, "small", "", {}, at)),
+        h(
+          doc2,
+          "div",
+          "act",
+          {},
+          !!c.collect && this.button("", `collect:${c.id}`, `Collect ${full2(c.collect)}`, () => this.act.collect(c), s.busy),
+          c.help && this.button("", `help:${c.id}`, "Ask for help", () => this.act.help(c), s.busy),
+          c.fix && this.button("", `fix:${c.id}`, c.fix.label, () => this.act.fix(c), c.fix.off ?? s.busy),
+          c.cancel && this.button("bad", `cancel:${c.id}`, "Cancel", () => this.act.cancel(c), s.busy)
+        ),
+        c.active && c.starts !== null && c.ends !== null && h(doc2, "div", "t-bar", {}, h(doc2, "i", "", { "data-from": c.starts, "data-to": c.ends }))
+      );
+    }
+    tools(s) {
+      const { doc: doc2, act } = this;
+      const { ui } = s;
+      const pick = (cat) => () => {
+        ui.cat = cat;
+        if (s.mode === "tab") act.tab("");
+        else act.redraw();
+      };
+      const cats = s.mode === "cards" || !s.model ? null : h(
+        doc2,
+        "div",
+        "t-seg",
+        { role: "group", "aria-label": "Filter" },
+        ...["All", ...s.model.cats].map((c) => h(doc2, "button", "", { "aria-pressed": String(s.mode === "table" && c === ui.cat), "data-k": `cat:${c}`, click: pick(c) }, c)),
+        ...s.tabs.map(([id, name]) => h(doc2, "button", "", { "aria-pressed": String(s.mode === "tab" && id === ui.tab), "data-k": `tab:${id}`, click: () => act.tab(id) }, name))
+      );
+      const find = h(doc2, "input", "", { type: "search", placeholder: "Find by name", "aria-label": "Find by name", "data-k": "find", input: () => {
+        ui.find = find.value;
+        act.redraw();
+      } });
+      find.value = ui.find;
+      return [cats, h(doc2, "span", "t-gap", {}), s.mode === "table" && find, h(
+        doc2,
+        "div",
+        "t-seg",
+        { role: "group", "aria-label": "View" },
+        ...[["Table", false], ["Cards", true]].map(([name, cards]) => h(doc2, "button", "", { "aria-pressed": String(cards === (s.mode === "cards")), "data-k": `view:${name}`, click: () => act.mode(cards) }, name))
+      )];
+    }
+    table(s) {
+      const { doc: doc2 } = this;
+      const { ui, model } = s;
+      if (!model) return [h(doc2, "p", "none", {}, "Loading")];
+      const cols = COLS[s.page];
+      const find = ui.find.trim().toLowerCase();
+      const rows = sorted(model.rows.filter((r) => (ui.cat === "All" || r.cat === ui.cat) && r.name.toLowerCase().includes(find)), ui);
+      const head = cols.map((c) => h(
+        doc2,
+        "th",
+        c.left ? "l" : "",
+        { scope: "col", "aria-sort": ui.sort === c.key ? ui.dir > 0 ? "ascending" : "descending" : void 0 },
+        c.name ? h(
+          doc2,
+          "button",
+          "",
+          { "data-k": `sort:${c.key}`, "aria-label": `Sort by ${c.name}`, "data-tip": c.tip ?? (c.res && c.name), "data-link": c.tip ? 1 : void 0, click: () => this.sort(ui, c.key) },
+          c.res ? this.img(resArt(c.res), c.name) : c.name,
+          ui.sort === c.key && (ui.dir > 0 ? " ↑" : " ↓")
+        ) : h(doc2, "span", "", { hidden: true }, "Action")
+      ));
+      const body = h(doc2, "tbody", "", {});
+      for (const [id, name] of SECTIONS) {
+        const list3 = rows.filter((r) => r.section === id);
+        if (!list3.length) continue;
+        const shut = ui.shut.has(id) && !find;
+        body.append(h(doc2, "tr", "group", {}, h(doc2, "td", "", { colspan: cols.length }, h(
+          doc2,
+          "div",
+          "",
+          {},
+          h(doc2, "button", "", { "data-k": `group:${id}`, "aria-expanded": String(!shut), click: () => this.flip(ui.shut, id) }, `${name} `, h(doc2, "span", "", {}, String(list3.length))),
+          id === "hid" && !shut && this.button("q2 all", "unhide-all", "Unhide all", () => this.act.unhideAll())
+        ))));
+        if (!shut) for (const r of list3) this.row(r, s, cols, body);
+      }
+      if (!rows.length) body.append(h(doc2, "tr", "", {}, h(doc2, "td", "none", { colspan: cols.length }, "Nothing here has that name.")));
+      return [h(doc2, "table", "", {}, h(doc2, "colgroup", "", {}, ...cols.map((c) => {
+        const e = h(doc2, "col", "", {});
+        e.style.width = `${c.width}px`;
+        return e;
+      })), h(doc2, "thead", "", {}, h(doc2, "tr", "", {}, ...head)), body)];
+    }
+    flip(set, x) {
+      if (!set.delete(x)) set.add(x);
+      this.act.redraw();
+    }
+    /** Fragments are chosen in an open row. Closed, nobody would see that some are to be spent, so the choice goes. */
+    toggle(ui, id) {
+      if (ui.open.has(id)) ui.fragments.delete(id);
+      this.flip(ui.open, id);
+    }
+    sort(ui, key2) {
+      if (ui.sort !== key2) {
+        ui.sort = key2;
+        ui.dir = 1;
+      } else if (ui.dir > 0) ui.dir = -1;
+      else {
+        ui.sort = "";
+        ui.dir = 1;
+      }
+      this.act.redraw();
+    }
+    row(r, s, cols, body) {
+      const { doc: doc2 } = this;
+      const open = s.ui.open.has(r.id);
+      body.append(h(doc2, "tr", `row${open ? " open" : ""}`, {
+        "data-row": r.key,
+        click: (e) => {
+          if (!e.target.closest("button,input,select,label")) this.toggle(s.ui, r.id);
+        }
+      }, ...cols.map((c) => h(doc2, "td", [c.left && "l", c.key === "name" && "name", c.key === "fx" && "fx"].filter(Boolean).join(" "), {}, ...this.cell(r, c, s)))));
+      if (open) body.append(h(doc2, "tr", "more", {}, h(doc2, "td", "", { colspan: cols.length }, h(doc2, "div", "", {}, h(doc2, "p", "", {}, r.text), this.more(r, s)))));
+    }
+    cell(r, c, s) {
+      const { doc: doc2 } = this;
+      const none = () => h(doc2, "span", "dim", {}, "–");
+      const num3 = (n) => n ? n >= 1e5 ? short(n) : full2(n) : none();
+      if (c.res) {
+        const n = r.cost[c.res];
+        return [n ? h(doc2, "span", n > Math.floor(this.have()[c.res] ?? 0) ? "short" : "", { "data-tip": `${full2(n)} ${inText(c.res)}`, "data-res": c.res, "data-n": n }, short(n)) : none()];
+      }
+      switch (c.key) {
+        case "name":
+          return [h(doc2, "button", "", { "data-k": `open:${r.id}`, "aria-expanded": String(s.ui.open.has(r.id)), click: () => this.toggle(s.ui, r.id) }, r.name)];
+        case "level":
+          return [r.level[1] === void 0 ? h(doc2, "span", "lv", {}, String(r.level[0])) : h(doc2, "span", "lv", {}, `${r.level[0]} → `, h(doc2, "b", "", {}, String(r.level[1])))];
+        case "fx":
+          return [r.perEnergy !== void 0 ? h(doc2, "span", r.best ? "best" : "", {}, `${few(r.perEnergy)} RSS per energy`) : r.effect ? h(doc2, "span", "", { "data-tip": r.effect.length > 27 ? r.effect : void 0 }, r.effect) : none()];
+        case "energy":
+          return [r.energy ? h(doc2, "span", r.energy > 0 ? "good" : "", {}, `${r.energy > 0 ? "+" : ""}${full2(r.energy)}`) : none()];
+        case "lab":
+          return [r.lab ? h(doc2, "span", r.labShort ? "short" : "", {}, String(r.lab)) : none()];
+        case "roi":
+          return [r.roi !== void 0 ? h(doc2, "span", r.best && r.perEnergy === void 0 ? "best" : "", {}, `${few(r.roi)}d`) : none()];
+        case "time":
+          return [r.time ? span(r.time) : none()];
+        case "rare": {
+          const l = rares(r.cost);
+          return l.length ? l.map(([x, n]) => this.amount(x, n, tiny(n))) : [none()];
+        }
+        case "crew":
+          return [r.ship?.crew ? h(doc2, "span", r.ship.crewShort ? "short" : "", { "data-tip": r.ship.crewShort ? `${full2(r.ship.free)} free workers` : void 0 }, full2(r.ship.crew)) : none()];
+        case "act":
+          return this.action(r, s);
+        default:
+          return [num3(r.ship?.[c.key])];
+      }
+    }
+    action(r, s) {
+      const { doc: doc2 } = this;
+      if (r.section === "hid") return [this.button("q2", `unhide:${r.id}`, "Unhide", () => this.act.hide(r, false))];
+      const b = r.button;
+      if (!b) return r.why ? [h(doc2, "span", "why", { "data-tip": r.whyFull ?? (r.why.length > 17 ? r.why : void 0) }, r.why)] : [];
+      const go2 = this.button(b.does === "bring" ? "q2" : "", `go:${r.id}`, b.label, () => this.act.press(r), b.off ?? s.busy);
+      if (b.does !== "build") return [go2];
+      const { amounts: amounts2 } = s.ui;
+      const input = h(doc2, "input", "", {
+        type: "text",
+        inputmode: "numeric",
+        autocomplete: "off",
+        maxlength: 6,
+        "data-k": `n:${r.id}`,
+        "aria-label": `How many ${r.name}`,
+        value: "1",
+        input: () => {
+          input.value = input.value.replace(/\D/g, "");
+          amounts2.set(r.id, input.value);
+        },
+        focus: () => input.select(),
+        keydown: (e) => {
+          if (e.key === "Enter") go2.click();
+        }
+      });
+      input.value = amounts2.get(r.id) ?? "1";
+      const most = this.button("q2", `max:${r.id}`, "Max", () => {
+        input.value = String(this.most(r));
+        amounts2.set(r.id, input.value);
+      });
+      return [h(doc2, "div", "buy", {}, input, most, go2)];
+    }
+    /** The most ships that can be built now. Worked out at the click, since the stock grows all the time. */
+    most = (r) => r.ship?.most ?? 1;
+    more(r, s) {
+      const { doc: doc2, act } = this;
+      const hid = r.section === "hid";
+      const waits = r.section === "ready" || r.section === "short" || r.section === "lock" || hid;
+      const frag = s.page === "research" && s.fragments > 0 && (r.section === "ready" || r.section === "short");
+      const select = frag ? h(
+        doc2,
+        "select",
+        "",
+        { "data-k": `frag:${r.id}`, change: () => {
+          s.ui.fragments.set(r.id, Number(select.value));
+          select.blur();
+          act.redraw();
+        } },
+        ...Array.from({ length: s.fragments + 1 }, (_, n) => h(doc2, "option", "", { value: n, selected: n === (s.ui.fragments.get(r.id) ?? 0) }, String(n)))
+      ) : null;
+      return h(
+        doc2,
+        "nav",
+        "",
+        {},
+        select && h(doc2, "label", "frag", {}, "Fragments ", select),
+        this.button("q2", `page:${r.id}`, "Open page", () => act.openPage(r)),
+        !!r.one && this.button("bad", `less:${r.id}`, "Demolish 1 level", () => act.demolish(r, false), s.busy),
+        !!r.all && s.canPlan && this.button("bad", `none:${r.id}`, "Demolish all levels", () => act.demolish(r, true), s.busy),
+        s.page === "research" && s.canPlan && waits && this.button("q2", `plan:${r.id}`, "Add to plan", () => act.plan(r), s.busy),
+        !!r.ship?.scrap && this.button("bad", `scrap:${r.id}`, "Dismantle", () => act.dismantle(r), s.busy),
+        !hid && r.section !== "on" && this.button("q2", `hide:${r.id}`, "Hide", () => act.hide(r, true))
+      );
+    }
+    /* The hover text. */
+    over = (e) => {
+      const t = e.target.closest?.("[data-tip]");
+      if (t) this.show(t);
+      else this.hideSoon();
+    };
+    focused = (e) => {
+      const t = e.target;
+      if (t.matches("[data-tip]:focus-visible")) this.show(t);
+    };
+    stay() {
+      if (this.away !== null) this.doc.defaultView.clearTimeout(this.away);
+      this.away = null;
+    }
+    hideSoon() {
+      if (this.tip.hidden || this.away !== null) return;
+      this.away = this.doc.defaultView.setTimeout(this.hideTip, this.tip.classList.contains("link") ? 300 : 0);
+    }
+    hideTip = () => {
+      this.stay();
+      this.tip.hidden = true;
+    };
+    show(t) {
+      this.stay();
+      const { tip, doc: doc2 } = this;
+      const link = !!t.dataset.link;
+      tip.classList.toggle("link", link);
+      tip.textContent = t.dataset.tip;
+      if (t.dataset.res) {
+        const less = Number(t.dataset.n) - Math.floor(this.have()[t.dataset.res] ?? 0);
+        if (less > 0) tip.append(h(doc2, "b", "", {}, `${full2(less)} more needed`));
+      }
+      if (link) tip.append(" ", h(doc2, "button", "", { click: () => {
+        this.hideTip();
+        this.act.values();
+      } }, "here"), ".");
+      if (!tip.isConnected) doc2.body.append(tip);
+      tip.hidden = false;
+      const r = t.getBoundingClientRect();
+      const wide = doc2.defaultView.innerWidth;
+      tip.style.left = `${Math.max(8, Math.min(wide - tip.offsetWidth - 8, r.right - tip.offsetWidth))}px`;
+      tip.style.top = `${r.top - tip.offsetHeight - 6 < 4 ? r.bottom + 6 : r.top - tip.offsetHeight - 6}px`;
+    }
+  };
+
+  // src/tables/tables.ts
+  var GIVE_UP_MS = 12e3;
+  var STYLE = "nlc-table-style";
+  var ASK_MS = 2e3;
+  var REREAD_MS = 6e3;
+  var OWN_READ_MS = 65e3;
+  var LOST_STORAGE = "STORAGE_OVERFLOW_CONFIRMATION_REQUIRED";
+  var CHANGED = "The page changed in the meantime, so nothing was sent.";
+  var valuesOf = (s) => ({ ...DEFAULT_VALUES, ...s.data.tables.values });
+  var Tables = class {
+    d;
+    doc;
+    game;
+    sender;
+    on = false;
+    view = null;
+    place = null;
+    page = null;
+    uis = /* @__PURE__ */ new Map();
+    model = null;
+    clock = null;
+    since = 0;
+    sending = false;
+    /** The reads that show what the last action changed. Until they are in, the table is out of date and its buttons wait. */
+    awaiting = null;
+    /** Whose planet and which page the table on screen shows. An action is only for exactly that. */
+    shown = null;
+    /** Where each row was at the last reply, so none moves by itself while the player points at the table. */
+    held = null;
+    asked = false;
+    dialog = null;
+    /** Set when drawing failed on this page. The game's own page shows until the player opens another. */
+    failed = null;
+    /** It failed only because the data didn't come. */
+    noData = false;
+    constructor(d, game = new GameLink(d.win)) {
+      this.d = d;
+      this.doc = d.win.document;
+      this.game = game;
+      this.sender = new Sender(d.win, game, () => this.on && !d.blocked());
+    }
+    start() {
+      if (this.on) return;
+      this.on = true;
+      addStyle(this.doc, STYLE, TABLE_CSS);
+    }
+    /** Takes everything of the tables away. The game's own pages show again at once. */
+    stop() {
+      if (!this.on) return;
+      this.on = false;
+      this.unmount();
+      this.doc.getElementById(STYLE)?.remove();
+    }
+    /** The module was switched, or a setting changed. */
+    apply(on) {
+      if (on) {
+        this.start();
+        this.changed();
+      } else this.stop();
+    }
+    /** New data, or another player. */
+    changed() {
+      if (!this.on) return;
+      if (this.noData && this.page === null && this.failed && this.build(this.failed)) this.failed = null;
+      this.check();
+      this.draw();
+    }
+    /** The game's page changed: is one of the three on screen, and is ours still in it? */
+    check() {
+      if (!this.on) return;
+      const path = this.d.win.location.pathname.replace(/\/$/, "");
+      const place = PLACES.find((p) => p.page === path);
+      const found = place && findRelied(this.doc, place);
+      const at = found && "ok" in found ? found.ok : null;
+      const page = at && this.d.hub.player !== null ? place.id : null;
+      if (page !== this.failed) this.failed = null;
+      if (!at || !page || this.failed) return void this.unmount();
+      if (at === this.place && this.view?.root.isConnected && this.view.root.parentElement === at) {
+        if (at.firstElementChild !== this.view.root) at.prepend(this.view.root);
+        return;
+      }
+      this.unmount();
+      this.page = page;
+      this.place = at;
+      this.ui("research").tab = "";
+      this.view = new View(this.doc, this.acts, () => this.have(), () => this.d.hub.serverNow());
+      this.view.most = (r) => this.most(r);
+      this.draw();
+      if (this.view) at.prepend(this.view.root);
+      void this.game.ready().then(() => this.draw());
+      this.tick();
+    }
+    unmount() {
+      if (this.clock !== null) this.d.win.clearTimeout(this.clock);
+      this.clock = null;
+      this.dialog?.close();
+      this.place?.removeAttribute("data-nlc-t");
+      this.view?.remove();
+      this.view = null;
+      this.place = null;
+      this.page = null;
+      this.model = null;
+      this.shown = null;
+      this.held = null;
+      this.asked = false;
+      this.since = 0;
+    }
+    tick() {
+      if (this.clock !== null) this.d.win.clearTimeout(this.clock);
+      this.clock = null;
+      if (!this.view) return;
+      this.clock = this.d.win.setTimeout(() => {
+        this.clock = null;
+        if (this.doc.visibilityState === "visible") this.draw();
+        this.tick();
+      }, 1e3);
+    }
+    ui(p) {
+      let u = this.uis.get(p);
+      if (!u) this.uis.set(p, u = newUi());
+      return u;
+    }
+    /* What the hub holds about the planet on screen. */
+    full(what) {
+      const { hub } = this.d;
+      return hub.here === null ? null : hub.store.data(`full:${what}:${hub.here}`) ?? null;
+    }
+    /** What the planet holds now. Stores grow between two replies, and never past their limit by themselves. */
+    have() {
+      const { hub } = this.d;
+      const s = hub.store.data(`stock:planet:${hub.here}`);
+      const out = {};
+      if (!s) return out;
+      const hours = Math.max(0, hub.serverNow() - s.asOf) / 36e5;
+      for (const r of RES) {
+        const n = s.amount[r];
+        if (n === void 0) continue;
+        const rate = s.rate[r] ?? 0;
+        const cap = s.cap[r] ?? Infinity;
+        out[r] = Math.max(0, rate > 0 ? Math.max(n, Math.min(cap, n + rate * hours)) : n + rate * hours);
+      }
+      return out;
+    }
+    room() {
+      return this.d.hub.store.data(`stock:planet:${this.d.hub.here}`)?.cap ?? {};
+    }
+    build(page) {
+      const planet = this.full("planet");
+      const shown = this.game.planet();
+      if (!planet || shown !== null && shown !== planet.id) return null;
+      const { hub, settings } = this.d;
+      const t = settings.data.tables;
+      const base = { planet, have: this.have(), now: hub.serverNow() };
+      const jobs = hub.store.data("jobs") ?? null;
+      const research = this.full("research");
+      if (page === "buildings") {
+        const elsewhere = new Map(hub.table.list("planet").filter((r) => r.id !== planet.id && r.readAt > Date.now() - 864e5).flatMap((r) => (r.one ?? []).map((k) => [k, r.name])));
+        return buildingsPage({ ...base, research, jobs, values: valuesOf(settings), hidden: new Set(t.buildings[planet.id]), elsewhere });
+      }
+      if (page === "research") return research && researchPage({ ...base, research, jobs, hidden: new Set(t.research), fragments: this.ui("research").fragments });
+      const yard = this.full("yard");
+      return yard && shipyardPage({ ...base, yard, here: this.full("fleet"), hidden: new Set(t.ships) });
+    }
+    mode() {
+      if (this.d.settings.data.tables.cards) return "cards";
+      return this.page === "research" && this.ui("research").tab ? "tab" : "table";
+    }
+    draw() {
+      const { view, page } = this;
+      if (!view || !page || !this.place) return;
+      if (this.d.blocked()) return;
+      const planet = this.full("planet")?.id;
+      const { player: who } = this.d.hub;
+      const onGame = this.game.planet();
+      if (this.shown && (this.shown.planet !== planet || this.shown.player !== who || onGame !== null && onGame !== planet)) this.moved();
+      else if (view.inUse) return;
+      try {
+        const a = this.awaiting;
+        if (a && (Date.now() > a.until || a.keys.every((k) => (this.d.hub.store.get(k)?.sentAt ?? 0) >= a.since))) this.awaiting = null;
+        this.model = this.build(page);
+        this.shown = this.model && planet !== void 0 ? { page, planet, player: who } : null;
+        if (this.model) this.hold(this.model, view.inHand);
+        if (!this.model && this.since && Date.now() - this.since > ASK_MS) this.askOnce(page);
+        if (this.model) this.since = 0;
+        else if (!this.since) this.since = Date.now();
+        else if (Date.now() - this.since > GIVE_UP_MS) {
+          this.noData = true;
+          this.failed = page;
+          return this.unmount();
+        }
+        const player = this.game.player();
+        const most = Math.min(5, player?.fragments ?? 0);
+        const { fragments } = this.ui("research");
+        for (const [id, n] of fragments) if (n > most) fragments.delete(id);
+        const mode = this.mode();
+        view.draw({
+          page,
+          model: this.model,
+          planetType: this.full("planet")?.type ?? "",
+          ui: this.ui(page),
+          mode,
+          busy: this.sending || !!this.awaiting,
+          tabs: page === "research" ? TABS.slice(1).filter((t) => "ok" in findRelied(this.doc, t)).map((t) => [t.id, t.id[0].toUpperCase() + t.id.slice(1)]) : [],
+          fragments: most,
+          canPlan: !!player?.commandCenter
+        });
+        if (this.place.getAttribute("data-nlc-t") !== mode) this.place.setAttribute("data-nlc-t", mode);
+      } catch (e) {
+        console.warn("[Nexus Legacy Companion] The table could not be drawn, so the game’s own page is shown.", e);
+        this.noData = false;
+        this.failed = page;
+        this.unmount();
+      }
+    }
+    /** Another planet or player: nothing chosen or asked for the last one may count for this one. */
+    moved() {
+      this.dialog?.close();
+      this.shown = null;
+      this.held = null;
+      this.awaiting = null;
+      this.asked = false;
+      for (const u of this.uis.values()) {
+        u.open.clear();
+        u.amounts.clear();
+        u.fragments.clear();
+      }
+    }
+    same(at) {
+      const game = this.game.planet();
+      return !!at && at.page === this.page && at.planet === this.full("planet")?.id && (game === null || game === at.planet) && at.player === this.d.hub.player;
+    }
+    /** The stock grows every second, and a row would jump to another section under the mouse. It waits for a reply or for the mouse to leave. */
+    hold(m, inHand) {
+      const { store, here } = this.d.hub;
+      const from = JSON.stringify([...["full:planet", "full:yard", "full:fleet", "full:research", "stock:planet"].map((k) => store.get(`${k}:${here}`)?.sentAt), this.d.settings.data.tables]);
+      if (inHand && this.held?.from === from) {
+        for (const r of m.rows) {
+          const was = this.held.rows.get(r.id);
+          if (!was) continue;
+          r.section = was.section;
+          for (const k of ["button", "why", "whyFull", "best"]) {
+            if (was[k] === void 0) delete r[k];
+            else Object.assign(r, { [k]: was[k] });
+          }
+        }
+      } else this.held = { from, rows: new Map(m.rows.map((r) => [r.id, { ...r }])) };
+    }
+    askOnce(page) {
+      const planet = this.game.planet() ?? this.d.hub.here;
+      if (this.asked || planet === null) return;
+      this.asked = true;
+      const want = this.full("planet")?.id === planet ? [] : ["planet"];
+      if (page !== "buildings" && !this.full(page === "research" ? "research" : "yard")) want.push(...page === "research" ? ["research"] : ["yard", "fleet"]);
+      this.readAgain(want, planet);
+    }
+    /** True when 1.0 has to read some of it itself, which can take a minute. */
+    readAgain(what, planet) {
+      let own = false;
+      for (const w of what) if (!this.game.again(w, planet) && (w === "planet" || w === "yard" || w === "fleet" || w === "research")) {
+        this.d.hub.readHere(w);
+        own = true;
+      }
+      return own;
+    }
+    /** Reads what an action changed. The buttons wait until the page's own part of it is in. */
+    refresh(at, what) {
+      if (!this.on || (this.game.planet() ?? this.d.hub.here) !== at.planet || this.d.hub.player !== at.player) return;
+      const main = at.page === "buildings" ? "planet" : at.page === "shipyard" ? "yard" : "research";
+      const keys = what.includes(main) ? [`full:${main}:${at.planet}`] : what.includes("jobs") ? ["jobs"] : [];
+      const since = Date.now();
+      const own = this.readAgain(what, at.planet);
+      if (keys.length) this.awaiting = { keys, since, until: since + (own ? OWN_READ_MS : REREAD_MS) };
+    }
+    /* Clicks. */
+    press(id) {
+      const t = TABS.find((x) => x.id === id);
+      const f = t && findRelied(this.doc, t);
+      if (f && "ok" in f) f.ok.click();
+    }
+    acts = {
+      page: (p) => {
+        if (p !== this.page) void go(this.d.win, { path: `/${p}` });
+      },
+      mode: (cards) => {
+        if (this.ui("research").tab) this.acts.tab("");
+        this.d.settings.change((d) => {
+          d.tables.cards = cards;
+        });
+        this.draw();
+      },
+      tab: (id) => {
+        const ui = this.ui("research");
+        ui.tab = id;
+        this.press(id || "economy");
+        this.draw();
+      },
+      press: (r) => {
+        const does = r.button?.does;
+        if (does === "bring") return this.bring(r);
+        if (does === "build") return this.buildShips(r);
+        if (does === "repair") return void this.act((p) => `buildings/planets/${p}/buildings/${r.own}/repair`, void 0, ["planet", "summary"]);
+        if (does !== "start") return;
+        if (this.page === "buildings") void this.act((p) => `buildings/planets/${p}/buildings/${r.id}/upgrade`, { targetLevel: r.level[1] }, ["planet", "research", "summary", "jobs"]);
+        else {
+          const ui = this.ui("research");
+          const n = Math.min(ui.open.has(r.id) && ui.fragments.get(r.id) || 0, this.game.player()?.fragments ?? 0);
+          void this.act(() => `research/${r.id}/start`, (p) => ({ planetId: p, ...n > 0 ? { useFragments: n } : {} }), ["research", "planet", "summary", "user", "jobs"]).then((ok) => {
+            if (ok) this.ui("research").fragments.delete(r.id);
+          });
+        }
+      },
+      cancel: (c) => {
+        const x = c.cancel;
+        if (!x.loses) return void this.cancel(c);
+        this.ask(`Cancel ${c.name}, ${c.label}?`, [x.loses], "Cancel it", () => void this.cancel(c));
+      },
+      collect: (c) => void this.act((p) => `planets/${p}/shipyard/claim/${c.cancel?.id ?? Number(c.id.slice(1))}`, void 0, ["yard", "fleet", "summary"]),
+      help: (c) => void this.act(() => "ally-help/requests", (p) => c.help.building ? { kind: "building", planetId: p, buildingDefId: c.help.building } : { kind: "research", researchDefId: c.help.research }, ["jobs"]),
+      fix: (c) => {
+        const f = c.fix;
+        const body = { shipDefId: f.ship, quantity: f.quantity };
+        if (f.method === "maintain") void this.act((p) => `planets/${p}/maintenance-repair`, body, ["fleet", "yard", "planet"]);
+        else void this.act((p) => `planets/${p}/shipyard/repair`, { ...body, method: f.method }, ["yard", "fleet", "planet", "summary"]);
+      },
+      openPage: (r) => void go(this.d.win, { path: `/${this.page}/${encodeURIComponent(r.key)}` }),
+      demolish: (r, all) => {
+        const x = all ? r.all : r.one;
+        const name = all ? `Demolish all ${r.level.length > 1 ? r.level[1] - 1 : r.level[0]} levels of ${r.name}?` : `Demolish 1 level of ${r.name}?`;
+        this.ask(name, [this.back(x.back), `It takes ${span(x.time)} and can’t be stopped once it starts.`, ...this.over(x.back)], "Demolish", () => void this.act((p) => `buildings/planets/${p}/buildings/${r.id}/demolish`, { targetLevel: x.target }, ["planet", "summary"]));
+      },
+      dismantle: (r) => this.dismantle(r),
+      plan: (r) => void this.act(() => "command-center/research-plan", { researchDefId: r.id, targetLevel: r.level[1] ?? r.level[0] }, []).then((ok) => {
+        if (ok) this.view?.tell(`${r.name} is on your research plan.`);
+      }),
+      hide: (r, on) => {
+        const planet = String(this.d.hub.here);
+        this.ui(this.page).open.delete(r.id);
+        this.ui(this.page).fragments.delete(r.id);
+        this.d.settings.change((d) => {
+          const t = d.tables;
+          const flip = (l = []) => on ? [.../* @__PURE__ */ new Set([...l, r.id])] : l.filter((x) => x !== r.id);
+          if (this.page === "buildings") {
+            const l = flip(t.buildings[planet]);
+            if (l.length) t.buildings[planet] = l;
+            else delete t.buildings[planet];
+          } else if (this.page === "research") t.research = flip(t.research);
+          else t.ships = flip(t.ships);
+        });
+        this.draw();
+      },
+      unhideAll: () => {
+        const planet = String(this.d.hub.here);
+        this.d.settings.change(({ tables: t }) => {
+          if (this.page === "buildings") delete t.buildings[planet];
+          else if (this.page === "research") t.research = [];
+          else t.ships = [];
+        });
+        this.draw();
+      },
+      values: () => this.d.openValues(),
+      redraw: () => this.draw()
+    };
+    /** Sends one action for the planet on screen, then has the game read what it changed. True when the game took it. */
+    async act(path, body, after, refused) {
+      const at = this.shown;
+      if (this.sending || this.awaiting) {
+        this.view?.tell("The last action is still on its way, so this one was not sent.", true);
+        return false;
+      }
+      if (!at || !this.same(at)) {
+        this.view?.tell(CHANGED, true);
+        return false;
+      }
+      const { planet } = at;
+      this.sending = true;
+      this.draw();
+      const r = await this.sender.send(path(planet), typeof body === "function" ? body(planet) : body, () => {
+        this.refresh(at, after);
+        this.draw();
+      });
+      this.sending = false;
+      if (!this.on) return r.ok;
+      if (r.ok || r.code !== NOT_SENT) this.refresh(at, after.filter((w) => r.ok || w !== "user"));
+      if (!r.ok && this.same(at) && refused?.(r)) {
+        this.draw();
+        return false;
+      }
+      if (!r.ok) this.view?.tell(r.message, true);
+      this.draw();
+      return r.ok;
+    }
+    async cancel(c, sure = false) {
+      const { id } = c.cancel;
+      if (this.page === "research") return void await this.act(() => `research/${id}/cancel`, void 0, ["research", "planet", "summary", "jobs"]);
+      if (this.page === "shipyard") return void await this.act((p) => `planets/${p}/shipyard/cancel/${id}`, void 0, ["yard", "fleet", "planet", "summary"]);
+      await this.act((p) => `buildings/planets/${p}/buildings/${id}/cancel`, { confirmStorageOverflow: sure }, ["planet", "summary", "jobs"], (r) => {
+        if (sure || r.code !== LOST_STORAGE) return false;
+        const lost = Object.entries(r.data?.lost ?? {}).flatMap(([k, n]) => {
+          const x = resOf(k);
+          return x && Number(n) > 0 ? [`${full2(Number(n))} ${inText(x)}`] : [];
+        });
+        this.ask(`Cancel ${c.name}, ${c.label}?`, [`Your storage can’t hold everything you get back.${lost.length ? ` You lose ${and(lost)}.` : ""}`], "Cancel it", () => void this.cancel(c, true));
+        return true;
+      });
+    }
+    most(r) {
+      const page = this.build("shipyard");
+      return page?.rows.find((x) => x.id === r.id)?.ship?.most ?? r.ship?.most ?? 0;
+    }
+    buildShips(old) {
+      const r = this.build("shipyard")?.rows.find((x) => x.id === old.id);
+      const s = r?.ship;
+      if (!r || !s) return;
+      const n = Math.floor(Number(this.ui("shipyard").amounts.get(r.id) ?? "1"));
+      if (!(n >= 1 && n <= 1e5)) return this.view?.tell("Enter how many to build, from 1 to 100,000.", true);
+      const less = missing(times(r.cost, n), this.have());
+      if (Object.keys(less).length) return this.view?.tell(`Not enough for ${full2(n)}: ${and(Object.entries(less).map(([k, x]) => `${full2(x)} more ${inText(k)}`))} needed.`, true);
+      const crew = s.crew * n;
+      if (crew > s.people) return this.view?.tell(`Not enough workers for ${full2(n)}: ${full2(crew)} needed, ${full2(s.people)} live here.`, true);
+      const send = (extra) => void this.act((p) => `planets/${p}/shipyard/build`, { shipDefId: r.id, quantity: n, ...extra }, ["yard", "planet", "summary"]).then((ok) => {
+        if (!ok) return;
+        this.ui("shipyard").amounts.delete(r.id);
+        const box = this.view?.root.querySelector(`[data-k="n:${r.id}"]`);
+        if (!box) return;
+        box.value = "1";
+        box.blur();
+      });
+      if (crew <= s.free) return send({});
+      this.ask(`Build ${full2(n)} ${r.name}?`, [`This needs ${full2(crew - s.free)} more workers than are free. They will be taken from your buildings, which then make less.`], "Take them and build", () => send({ workerReallocation: { strategy: "proportional" } }), false);
+    }
+    dismantle(r) {
+      const yard = this.full("yard");
+      const ship2 = yard?.ships.find((x) => x.id === r.id);
+      const here = r.ship?.here ?? 0;
+      if (!yard || !ship2 || !here) return;
+      const { doc: doc2 } = this;
+      const out = h(doc2, "div", "", {});
+      const count2 = () => Math.min(here, Math.max(0, Math.floor(Number(box.value) || 0)));
+      const show = () => {
+        const x = dismantled(ship2, count2(), yard);
+        out.replaceChildren(...count2() ? [this.back(x.back), h(doc2, "p", "", {}, `It takes ${span(x.seconds)} and can’t be stopped once it starts.`), ...this.over(x.back).map((t) => h(doc2, "p", "", {}, t))] : []);
+      };
+      const box = h(doc2, "input", "nlc-num", { type: "text", inputmode: "numeric", maxlength: 7, value: here, "aria-label": `How many ${r.name} to dismantle`, input: () => {
+        box.value = box.value.replace(/\D/g, "");
+        show();
+      } });
+      show();
+      this.ask(`Dismantle ${r.name}?`, [h(doc2, "p", "", {}, h(doc2, "label", "", {}, `How many of your ${full2(here)}: `, box)), out], "Dismantle", () => {
+        const n = count2();
+        if (n) void this.act((p) => `planets/${p}/shipyard/scrap`, { shipDefId: r.id, quantity: n }, ["yard", "fleet", "summary"]);
+      });
+    }
+    /** Fills in the game's own supply form with what is missing and opens it. The player picks the ships and sends them there. */
+    bring(r) {
+      const { hub, win: win2 } = this.d;
+      const here = this.full("planet");
+      const n = this.page === "shipyard" ? Math.max(1, Math.floor(Number(this.ui("shipyard").amounts.get(r.id) ?? "1")) || 1) : 1;
+      const less = missing(times(r.cost, n), this.have());
+      const others = (hub.store.data("activity") ?? []).filter((p) => p.id !== here?.id);
+      if (!here) return;
+      if (!Object.keys(less).length) {
+        this.held = null;
+        return this.draw();
+      }
+      if (!others.length) return this.view?.tell("You have no other planet to bring it from.", true);
+      const held = (id, k) => hub.store.data(`stock:planet:${id}`)?.amount[k];
+      const lines = others.map((p, i) => {
+        const known = !!hub.store.data(`stock:planet:${p.id}`);
+        const short2 = Object.entries(less).filter(([k, x]) => (held(p.id, k) ?? 0) < x).map(([k]) => RES_NAMES[k]);
+        return { p, i, note: !known ? "" : short2.length ? `Short of ${and(short2)}` : "Has all of it", rank: !known ? 1 : short2.length ? 2 : 0 };
+      }).sort((a, b) => a.rank - b.rank || a.i - b.i);
+      this.ask(`Bring to ${here.name}`, [this.back(less), h(this.doc, "div", "", {}, ...lines.map(({ p, note }) => h(this.doc, "button", "from", {
+        click: () => {
+          this.dialog?.close();
+          if (this.full("planet")?.id !== here.id) return this.view?.tell(CHANGED, true);
+          const cargo = Object.fromEntries(Object.entries(less).map(([k, x]) => [cargoKey(k), x]));
+          if (!this.game.supply({ sourcePlanetId: p.id, targetPlanetId: here.id, cargo })) return this.view?.tell("The game’s supply form was not found. Switch to Cards and use Supply there.", true);
+          void go(win2, { path: `/fleet?sourcePlanetId=${p.id}` }, { fleetTab: "dispatch" });
+        }
+      }, p.name, h(this.doc, "small", "", {}, note))))], "", () => void 0);
+    }
+    back(a) {
+      const { doc: doc2 } = this;
+      return h(doc2, "div", "back", {}, ...Object.entries(a).filter(([, n]) => n > 0).map(([r, n]) => h(doc2, "span", "", {}, h(doc2, "img", "", { src: resArt(r), alt: RES_NAMES[r] }), full2(n))));
+    }
+    /** A line for what the stores can't hold, when something comes back. */
+    over(a) {
+      const have = this.have();
+      const cap = this.room();
+      const lost = Object.entries(a).map(([r, n]) => [r, Math.floor(Math.min(n, (have[r] ?? 0) + n - (cap[r] ?? Infinity)))]).filter(([, n]) => n > 0);
+      return lost.length ? [`Your storage is too full for all of it. At today’s stock you would lose ${and(lost.map(([r, n]) => `${full2(n)} ${inText(r)}`))}.`] : [];
+    }
+    /** A question before something is sent. Without `yes`, the buttons are in the text. */
+    ask(title, says, yes, then, bad = true) {
+      const { doc: doc2 } = this;
+      this.dialog?.close();
+      const at = this.shown;
+      const d = new Dialog(doc2, title, true);
+      this.dialog = d;
+      d.open((box) => {
+        box.append(h(doc2, "div", "nlc-ask", {}, ...says.map((x) => typeof x === "string" ? h(doc2, "p", "", {}, x) : x), h(
+          doc2,
+          "footer",
+          "",
+          {},
+          h(doc2, "button", "go q2", { click: () => d.close() }, yes && bad ? "Keep" : "Close"),
+          !!yes && h(doc2, "button", bad ? "go bad" : "go", { click: (e) => {
+            if (e.detail > 1) return;
+            d.close();
+            if (this.same(at)) then();
+            else this.view?.tell(CHANGED, true);
+          } }, yes)
+        )));
+      });
+    }
+  };
+
+  // src/ui/gameBadges.ts
+  var tab = (key2, cls) => `button.fleet-tab[data-fleet-tab="${key2}"] .unread-badge.${cls}`;
+  var GAME_BADGES = [
+    { id: "nav-fleet", where: "Left menu", label: "Fleet", selector: 'a.sidebar-link[data-hint="nav:fleet"] .sidebar-badge:not(.nlc-b)' },
+    { id: "nav-messages", where: "Left menu", label: "Messages", selector: 'a.sidebar-link[data-hint="nav:messages"] .sidebar-badge:not(.nlc-b)' },
+    { id: "fleet-total", where: "Fleet page", label: "Total unread", selector: ".fleet-stat-chip.danger:has(+ .fleet-clear-unread-btn)" },
+    { id: "tab-reports", where: "Fleet tabs", label: "Reports", selector: tab("reports", "battle") },
+    { id: "tab-spy", where: "Fleet tabs", label: "Espionage", selector: tab("espionage", "spy") },
+    { id: "tab-survey", where: "Fleet tabs", label: "Surveys", selector: tab("surveys", "survey") },
+    { id: "tab-pirate", where: "Fleet tabs", label: "Pirates", selector: `${tab("pirates", "pirate")}:not(.pirate-dot)` },
+    { id: "tab-pirate-dot", where: "Fleet tabs", label: "Pirates, dot", selector: tab("pirates", "pirate-dot") },
+    { id: "tab-expedition", where: "Fleet tabs", label: "Expeditions", selector: tab("expeditions", "expedition") },
+    { id: "tab-wormhole", where: "Fleet tabs", label: "Wormhole runs", selector: tab("wormholes", "wormhole") },
+    { id: "tab-wormhole-new", where: "Fleet tabs", label: "New wormholes", selector: tab("wormholes", "wormhole-detected") },
+    { id: "tab-genesis", where: "Fleet tabs", label: "Genesis", selector: tab("genesis", "genesis") },
+    { id: "tab-xeno", where: "Fleet tabs", label: "Xeno", selector: tab("xeno", "xeno") },
+    { id: "tab-debris", where: "Fleet tabs", label: "Debris", selector: tab("debris", "debris") },
+    { id: "msg-system", where: "Messages", label: "System", selector: ".msg-tab-badge" },
+    { id: "msg-mentor", where: "Messages", label: "Mentor requests", selector: ".msg-tab-badge-mentor" },
+    { id: "msg-talk", where: "Messages", label: "Each conversation", selector: ".conv-badge" },
+    { id: "ally-chat", where: "Alliance tabs", label: "Chat", selector: ".alliance-tab-badge.chat" },
+    { id: "ally-diplomacy", where: "Alliance tabs", label: "Diplomacy", selector: ".alliance-tab-badge.diplomacy" },
+    { id: "ally-assaults", where: "Alliance tabs", label: "Operations", selector: ".alliance-tab-badge.assaults" },
+    { id: "chat", where: "Chat", label: "Closed chat button", selector: ".chat-badge" },
+    { id: "chat-launcher", where: "Chat", label: "Chat button, unread", selector: ".game-chat-launcher .game-chat-unread" },
+    { id: "chat-channel", where: "Chat", label: "Each channel", selector: ".chat-channel-badge" },
+    { id: "invasion", where: "Top bar", label: "Invasion event", selector: ".swarm-topbar-badge" }
+  ];
+  var hideCss = (shown) => GAME_BADGES.filter((b) => !shown.includes(b.id)).map((b) => `${b.selector}{display:none!important}`).join("\n");
+  var AREAS = 'aside.sidebar,nav,header,[class*="tabs"],[class*="topbar"],[class*="chat"]';
+  function unknownBadges(doc2) {
+    const out = /* @__PURE__ */ new Set();
+    for (const e of doc2.querySelectorAll('[class*="badge"],[class*="unread"]')) {
+      if (e.childElementCount || !/^\d{1,5}\+?$/.test(e.textContent?.trim() ?? "")) continue;
+      if (e.classList.contains("nlc-b") || !e.closest("a,button") || !e.closest(AREAS)) continue;
+      if (GAME_BADGES.some((b) => e.matches(b.selector))) continue;
+      out.add(e.className.split(/\s+/).filter(Boolean).join(" "));
+    }
+    return [...out];
   }
 
   // src/ui/menu.ts
@@ -2838,10 +5117,10 @@ const NLC_VERSION = "1.0.1";
       const at = owner.getBoundingClientRect();
       const size = box.getBoundingClientRect();
       const w = this.doc.documentElement.clientWidth;
-      const h = this.doc.documentElement.clientHeight;
+      const h2 = this.doc.documentElement.clientHeight;
       const beside = at.right + 8 + size.width <= w - 8;
       box.style.left = `${Math.max(8, beside ? at.right + 8 : Math.min(at.left, w - size.width - 8))}px`;
-      box.style.top = `${Math.max(8, Math.min(beside ? at.top : at.bottom + 6, h - size.height - 8))}px`;
+      box.style.top = `${Math.max(8, Math.min(beside ? at.top : at.bottom + 6, h2 - size.height - 8))}px`;
       this.pop = { box, owner };
     }
     line(l) {
@@ -2921,8 +5200,8 @@ const NLC_VERSION = "1.0.1";
     if (ms <= 0) return "";
     const m = Math.max(1, Math.round(ms / 6e4));
     if (m < 60) return `${m}m left`;
-    const h = Math.floor(m / 60);
-    return h < 48 ? `${h}h ${m % 60}m left` : `${Math.floor(h / 24)}d ${h % 24}h left`;
+    const h2 = Math.floor(m / 60);
+    return h2 < 48 ? `${h2}h ${m % 60}m left` : `${Math.floor(h2 / 24)}d ${h2 % 24}h left`;
   }
 
   // src/guide/text.ts
@@ -2955,6 +5234,41 @@ const NLC_VERSION = "1.0.1";
           points: [
             "With about 20 planets and moons or more, some badges can take an hour or longer to appear the first time.",
             "Without Command Center, a few badges don’t work. Settings shows which."
+          ]
+        }
+      ]
+    },
+    tables: {
+      what: "Planet tables show Buildings, Research and Shipyard as a list, with what you can start now at the top.",
+      toSettings: "Table settings",
+      toGuide: "How planet tables work",
+      parts: [
+        {
+          title: "How to use them",
+          points: [
+            "Click a row to open it. Click a section heading to open or close the section.",
+            "Click a column heading to sort. A third click brings back the game’s order.",
+            "A cost in red is more than the planet holds. Hover over it to see how much more you need.",
+            "Bring missing fills in the game’s supply form on the Fleet page. You choose the ships and send them there.",
+            "Hide takes a row off the list. It moves to the Hidden section at the bottom. A hidden building is hidden on that planet only.",
+            "Cards shows the game’s own cards. Table brings the list back."
+          ]
+        },
+        {
+          title: "What the numbers mean",
+          points: [
+            "ROI is how many days until the extra output has paid for the upgrade. It uses the resource values in settings.",
+            "The green mark shows the lowest ROI you can choose from.",
+            "RSS per energy is what an energy building costs for each unit of energy it adds. The green mark shows the lowest.",
+            "All clock times are server time."
+          ]
+        },
+        {
+          title: "Good to know",
+          points: [
+            "The buttons do what the game’s own buttons do, once for each click.",
+            "Demolish, Dismantle, and a Cancel that loses something ask you first.",
+            "Demolish all levels and Add to plan need Command Center."
           ]
         }
       ]
@@ -3004,88 +5318,9 @@ const NLC_VERSION = "1.0.1";
 
   // src/modules.ts
   var MODULES = [
-    { id: "badges", name: "Badges" }
+    { id: "badges", name: "Badges" },
+    { id: "tables", name: "Planet tables" }
   ];
-
-  // src/ui/dialog.ts
-  var nameOf = (e) => e.getAttribute("aria-label") ?? e.textContent;
-  var Dialog = class {
-    doc;
-    title;
-    shade = null;
-    back = null;
-    constructor(doc2, title) {
-      this.doc = doc2;
-      this.title = title;
-    }
-    /** Opens the window and lets the caller fill it. Does nothing when it is already open. */
-    open(fill) {
-      if (this.shade?.isConnected) return;
-      this.back = this.doc.activeElement;
-      const shade = el(this.doc, "div", "nlc-shade");
-      const box = el(this.doc, "div", "nlc-set");
-      box.tabIndex = -1;
-      box.setAttribute("role", "dialog");
-      box.setAttribute("aria-modal", "true");
-      box.setAttribute("aria-label", this.title);
-      const head = el(this.doc, "header");
-      const shut = el(this.doc, "button", "nlc-btn", "Close");
-      shut.type = "button";
-      shut.addEventListener("click", () => this.close());
-      head.append(el(this.doc, "h2", "", this.title), shut);
-      box.append(head);
-      shade.append(box);
-      shade.addEventListener("mousedown", (e) => {
-        if (e.target === shade) this.close();
-      });
-      shade.addEventListener("keydown", (e) => {
-        e.stopPropagation();
-        if (e.key === "Escape") this.close();
-        if (e.key !== "Tab") return;
-        const all = [...box.querySelectorAll("button,input,summary")].filter((x) => x.getClientRects().length);
-        const first = all[0];
-        const last = all[all.length - 1];
-        const now = this.doc.activeElement;
-        const outside = !all.includes(now);
-        if (e.shiftKey && (now === first || outside)) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && (now === last || outside)) {
-          e.preventDefault();
-          first.focus();
-        }
-      });
-      this.doc.body.append(shade);
-      this.shade = shade;
-      fill(box);
-      shut.focus({ preventScroll: true });
-    }
-    /** Fills an open window again, below its title. Keeps the scroll place, and the focus on the same control. */
-    refresh(fill) {
-      const box = this.shade?.isConnected ? this.shade.querySelector(".nlc-set") : null;
-      if (!box) return;
-      const top = box.scrollTop;
-      const was = box.contains(this.doc.activeElement) ? this.doc.activeElement : null;
-      while (box.childElementCount > 1) box.lastElementChild.remove();
-      fill(box);
-      box.scrollTop = top;
-      if (was?.isConnected) return;
-      const all = [...box.querySelectorAll("button,input,summary")];
-      const same2 = was && all.find((x) => x.tagName === was.tagName && nameOf(x) === nameOf(was) && x.getClientRects().length);
-      (same2 || all[0])?.focus({ preventScroll: true });
-      if (same2 instanceof HTMLInputElement) {
-        const v = same2.value;
-        same2.value = "";
-        same2.value = v;
-      }
-    }
-    close() {
-      if (!this.shade) return;
-      this.shade.remove();
-      this.shade = null;
-      if (this.back instanceof HTMLElement) this.back.focus();
-    }
-  };
 
   // src/ui/panel.ts
   var MENUS = [["station", "Station Operations"], ["overview", "Overview"], ["buildings", "Buildings"], ["research", "Research"], ["shipyard", "Shipyard"], ["fleet", "Fleet"], ["moons", "Moons"], ["outposts", "Outposts"], ["leader", "Leader"], ["messages", "Messages"]];
@@ -3109,6 +5344,30 @@ const NLC_VERSION = "1.0.1";
       this.dialog.refresh((box) => this.fill(box));
     }
     fill(box) {
+      box.append(this.whole());
+      if (this.d.power.running) {
+        try {
+          this.modules(box);
+        } catch (e) {
+          console.warn("[Nexus Legacy Companion]", e);
+          box.append(el(this.doc, "p", "nlc-warn", "The module settings can’t be shown."));
+        }
+      }
+      box.append(el(this.doc, "p", "", `Version ${this.d.version}.${this.d.power.running ? " Settings are saved for each player and server." : ""}`));
+    }
+    /** The switch for the whole Companion. */
+    whole() {
+      const { power } = this.d;
+      const bar = el(this.doc, "div", "nlc-all");
+      const says = el(this.doc, "div");
+      const state = el(this.doc, "small");
+      state.setAttribute("role", "status");
+      power.says().forEach((line, i) => state.append(...i ? [el(this.doc, "br")] : [], line));
+      says.append(el(this.doc, "h3", "", "Companion"), state);
+      bar.append(this.toggle("Companion", power.on, (on) => power.set(on)), says);
+      return bar;
+    }
+    modules(box) {
       const { settings } = this.d;
       const warn = el(this.doc, "p", "nlc-warn");
       warn.setAttribute("role", "status");
@@ -3119,10 +5378,9 @@ const NLC_VERSION = "1.0.1";
       tell();
       box.append(warn);
       for (const m of MODULES) box.append(this.module(m.id, m.name, this.sections[m.id](tell), tell));
-      box.append(el(this.doc, "p", "", `Version ${this.d.version}. Settings are saved for each player and server.`));
     }
     /** What each module lets the player choose. */
-    sections = { badges: (tell) => this.badges(tell) };
+    sections = { badges: (tell) => this.badges(tell), tables: (tell) => this.tables(tell) };
     /**
      * One card per module. Its bar holds only the switch, the name and what the switch does, so nothing else can look switched.
      * The guide button and the settings sit below the bar. The settings show only while the module is on.
@@ -3164,9 +5422,9 @@ const NLC_VERSION = "1.0.1";
       const ours = el(this.doc, "div");
       ours.append(el(this.doc, "h4", "", "Our badges"));
       for (const [menu, name] of MENUS) {
-        const list2 = BADGES.filter((b) => b.menu === menu);
+        const list3 = BADGES.filter((b) => b.menu === menu);
         ours.append(el(this.doc, "h5", "", name));
-        for (const b of list2) {
+        for (const b of list3) {
           ours.append(this.row(b.label, b.tabOnly ? "On its Fleet tab only" : this.d.trouble(b.id), this.toggle(b.label, settings.isOn(b.id), (on) => {
             settings.change((s) => {
               s.off = on ? s.off.filter((x) => x !== b.id) : [.../* @__PURE__ */ new Set([...s.off, b.id])];
@@ -3213,6 +5471,52 @@ const NLC_VERSION = "1.0.1";
       cols.append(ours, mid, game);
       return cols;
     }
+    tables(tell) {
+      const { settings } = this.d;
+      const box = el(this.doc, "div");
+      const grid = el(this.doc, "div", "nlc-vals");
+      const inputs = RES.map((r) => {
+        const i = el(this.doc, "input", "nlc-num");
+        i.type = "number";
+        i.min = "0";
+        i.step = "any";
+        i.inputMode = "decimal";
+        i.setAttribute("aria-label", `Value of ${RES_NAMES[r]}`);
+        i.value = String(settings.data.tables.values[r] ?? DEFAULT_VALUES[r]);
+        i.addEventListener("input", () => {
+          const n = Number(i.value);
+          if (i.value.trim() === "" || !Number.isFinite(n) || n < 0) return;
+          settings.change(({ tables: { values } }) => {
+            if (n === DEFAULT_VALUES[r]) delete values[r];
+            else values[r] = n;
+          });
+          tell();
+        });
+        i.addEventListener("change", () => {
+          i.value = String(settings.data.tables.values[r] ?? DEFAULT_VALUES[r]);
+        });
+        const line = this.row(RES_NAMES[r], "", i);
+        const pic = el(this.doc, "img");
+        pic.src = resArt(r);
+        pic.alt = "";
+        line.firstElementChild.prepend(pic);
+        grid.append(line);
+        return i;
+      });
+      const back = el(this.doc, "button", "nlc-btn", "Restore defaults");
+      back.type = "button";
+      back.addEventListener("click", () => {
+        settings.change((s) => {
+          s.tables.values = {};
+        });
+        inputs.forEach((i, n) => {
+          i.value = String(DEFAULT_VALUES[RES[n]]);
+        });
+        tell();
+      });
+      box.append(el(this.doc, "h4", "", "Resource values"), el(this.doc, "p", "", "ROI and RSS per energy use these."), grid, back);
+      return box;
+    }
     row(name, note, control) {
       const r = el(this.doc, "div", "nlc-row");
       const t = el(this.doc, "span", "", name);
@@ -3258,6 +5562,7 @@ const NLC_VERSION = "1.0.1";
       this.dialog.refresh((box) => this.fill(box));
     }
     fill(box) {
+      if (this.d.off()) box.append(el(this.doc, "p", "nlc-off", "The Companion is off. Turn it on in Companion settings."));
       for (const m of MODULES) box.append(this.section(m.id, m.name));
     }
     section(id, name) {
@@ -3271,16 +5576,17 @@ const NLC_VERSION = "1.0.1";
         this.dialog.close();
         this.d.openSettings(id);
       });
-      bar.append(el(this.doc, "h3", "", name), to);
+      bar.append(el(this.doc, "h3", "", name));
+      if (!this.d.off()) bar.append(to);
       s.append(bar);
-      if (!this.d.isOn(id)) s.append(el(this.doc, "p", "nlc-off", "Off. Turn it on in Companion settings."));
+      if (!this.d.off() && !this.d.isOn(id)) s.append(el(this.doc, "p", "nlc-off", "Off. Turn it on in Companion settings."));
       s.append(el(this.doc, "p", "", entry.what));
       const parts = el(this.doc, "div", "nlc-two");
       for (const { title, points } of entry.parts) {
         const part = el(this.doc, "div");
-        const list2 = el(this.doc, "ul");
-        list2.append(...points.map((t) => el(this.doc, "li", "", t)));
-        part.append(el(this.doc, "h4", "", title), list2);
+        const list3 = el(this.doc, "ul");
+        list3.append(...points.map((t) => el(this.doc, "li", "", t)));
+        part.append(el(this.doc, "h4", "", title), list3);
         parts.append(part);
       }
       s.append(parts);
@@ -3293,15 +5599,15 @@ const NLC_VERSION = "1.0.1";
       all.addEventListener("toggle", () => {
         if (all.isConnected) this.listOpen = all.open;
       });
-      const list2 = el(this.doc, "div", "nlc-list");
+      const list3 = el(this.doc, "div", "nlc-list");
       for (const [name, badges] of badgeGroups()) {
         const g = el(this.doc, "section");
         const dl = el(this.doc, "dl");
         for (const b of badges) dl.append(el(this.doc, "dt", "", b.label), el(this.doc, "dd", "", BADGE_HELP[b.id] ?? ""));
         g.append(el(this.doc, "h5", "", name), dl);
-        list2.append(g);
+        list3.append(g);
       }
-      all.append(el(this.doc, "summary", "", "What each badge means"), list2);
+      all.append(el(this.doc, "summary", "", "What each badge means"), list3);
       return all;
     }
   };
@@ -3314,14 +5620,97 @@ const NLC_VERSION = "1.0.1";
     return out;
   }
 
+  // src/ui/shell.ts
+  var WITH_MENU = /^\/(overview|buildings|research|shipyard|fleet|mining|galaxy|logistics|messages|alliance|rift-project|alliances|diplomacy|market|rankings|planets|moons|command-center|leadership|stations|profile|players)(\/|$)/;
+  var MISSING_MS = 1e4;
+  var Shell = class {
+    d;
+    doc;
+    timer = null;
+    missing = null;
+    corner = null;
+    watch;
+    gone = false;
+    constructor(d) {
+      this.d = d;
+      this.doc = d.win.document;
+      this.watch = new d.win.MutationObserver(() => {
+        if (this.timer !== null) return;
+        this.timer = d.win.setTimeout(() => {
+          this.timer = null;
+          if (!this.gone && d.page()) this.place();
+        }, 120);
+      });
+    }
+    start() {
+      if (this.gone) return;
+      this.watch.observe(this.doc.body, { childList: true, subtree: true });
+      this.place();
+    }
+    /** Puts the links in the menu when they aren't there, and says when the Companion is off. */
+    place() {
+      if (this.gone) return;
+      const foot = this.doc.querySelector("aside.sidebar .sidebar-footer");
+      if (foot && !foot.querySelector(".nlc-open")) {
+        foot.prepend(
+          this.link("nlc-guide-open", "Companion guide", "/images/nav/guide.webp", this.d.openGuide),
+          this.link("nlc-open", "Companion settings", "/images/nav/commandCenter.webp", this.d.openSettings)
+        );
+      }
+      const open = foot?.querySelector(".nlc-open");
+      const tag = open?.querySelector(".nlc-tag");
+      if (this.d.isOn()) tag?.remove();
+      else if (open && !tag) open.append(el(this.doc, "span", "sidebar-badge nlc-tag", "Off"));
+      this.placeCorner(!foot && WITH_MENU.test(this.d.win.location.pathname));
+    }
+    remove() {
+      this.gone = true;
+      this.watch.disconnect();
+      this.placeCorner(false);
+      for (const e of this.doc.querySelectorAll(".nlc-open,.nlc-guide-open,.nlc-shade")) e.remove();
+    }
+    placeCorner(needed) {
+      if (!needed) {
+        if (this.missing !== null) this.d.win.clearTimeout(this.missing);
+        this.missing = null;
+        this.corner?.remove();
+        this.corner = null;
+        return;
+      }
+      if (this.corner && !this.corner.isConnected) this.doc.body.append(this.corner);
+      if (this.corner || this.missing !== null) return;
+      this.missing = this.d.win.setTimeout(() => {
+        const b = el(this.doc, "button", "nlc-corner", "Companion settings");
+        b.type = "button";
+        b.addEventListener("click", () => this.d.openSettings());
+        this.corner = b;
+        this.doc.body.append(b);
+      }, MISSING_MS);
+    }
+    link(cls, label, art, open) {
+      const b = el(this.doc, "button", `sidebar-link ${cls}`);
+      b.type = "button";
+      const icon = el(this.doc, "span", "sidebar-link-icon sidebar-link-art");
+      icon.style.backgroundImage = `url(${art})`;
+      icon.setAttribute("aria-hidden", "true");
+      b.append(icon, el(this.doc, "span", "sidebar-link-label", label));
+      b.addEventListener("click", open);
+      return b;
+    }
+  };
+
   // src/update/record.ts
   var TRIES = 2;
   var NAME = "update";
   var count = (c) => c && typeof c.version === "string" && typeof c.n === "number" ? { version: c.version, n: c.n } : null;
   function readRecord(saved) {
     const r = saved.read(NAME) ?? {};
+    const t = r.trouble;
+    const again = r.retry;
     return {
       at: typeof r.at === "number" && Number.isFinite(r.at) ? r.at : 0,
+      retry: again && typeof again.n === "number" && typeof again.next === "number" ? { n: again.n, next: again.next } : null,
+      trouble: t && typeof t.at === "number" && typeof t.file === "string" && typeof t.why === "string" ? { at: t.at, file: t.file, why: t.why } : null,
       fails: count(r.fails),
       misses: count(r.misses),
       starts: Array.isArray(r.starts) ? r.starts.filter((s) => s && typeof s.id === "string" && typeof s.version === "string" && typeof s.at === "number").slice(-20) : [],
@@ -3351,8 +5740,8 @@ const NLC_VERSION = "1.0.1";
     const v = head.match(/^\/\/ @version +(\S+)$/m)?.[1];
     return v && SHAPE.test(v) ? v : null;
   }
-  function readRelease(raw) {
-    const r = raw;
+  function readRelease(raw2) {
+    const r = raw2;
     if (!r || typeof r !== "object") return null;
     if (typeof r.version !== "string" || !SHAPE.test(r.version)) return null;
     if (typeof r.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(r.sha256)) return null;
@@ -3370,7 +5759,7 @@ const NLC_VERSION = "1.0.1";
   function launch2(win2, saved, installed, run, update) {
     if (win2.top !== win2 || win2.__nlc1) return;
     if (win2.__nlcSaved) return run();
-    const running = update();
+    const running2 = update();
     const found = usable(saved, installed);
     if (!found) return run();
     const { version, code } = found;
@@ -3390,12 +5779,12 @@ const NLC_VERSION = "1.0.1";
       if (doc2.visibilityState === "hidden") settled();
     };
     try {
-      running(version);
+      running2(version);
       win2.__nlcSaved = version;
       new win2.Function(code)();
     } catch (e) {
       settled();
-      running(installed);
+      running2(installed);
       console.warn("[Nexus Legacy Companion]", e);
       if (e instanceof win2.EvalError) {
         saved.dropScript();
@@ -3444,13 +5833,185 @@ const NLC_VERSION = "1.0.1";
     saved.dropScript();
     return null;
   }
-  function failed(saved, version, times) {
+  function failed(saved, version, times2) {
     const noted = changeRecord(saved, (r) => {
-      r.fails = { version, n: countOf(r.fails, version) + times };
+      r.fails = { version, n: countOf(r.fails, version) + times2 };
     });
     if (isBad(readRecord(saved), version)) saved.dropScript();
     return noted;
   }
+
+  // src/update/busy.ts
+  var BOXES = '[role="dialog"],[role="alertdialog"],dialog[open],[class*="modal"],[class*="dialog"],[class*="overlay"],[class*="backdrop"],[class*="shade"]';
+  var BOX_NAME = /(^|-)(modal|dialog|overlay|backdrop|shade)$/;
+  var NOT_BOXES = /* @__PURE__ */ new Set(["planet-theme-overlay", "sidebar-backdrop"]);
+  function dialogOpen(doc2) {
+    for (const e of doc2.querySelectorAll(BOXES)) {
+      const names = [...e.classList];
+      if (names.some((n) => NOT_BOXES.has(n))) continue;
+      if (!e.matches('[role="dialog"],[role="alertdialog"],dialog') && !names.some((n) => BOX_NAME.test(n))) continue;
+      const s = doc2.defaultView.getComputedStyle(e);
+      if (e.getClientRects().length && s.visibility !== "hidden" && s.opacity !== "0") return true;
+    }
+    return false;
+  }
+  var FIELDS = 'textarea,[contenteditable=""],[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=hidden])';
+  var textOf = (e) => "value" in e ? String(e.value) : e.textContent ?? "";
+  var ACTS = ["pointerdown", "keydown", "wheel", "touchstart"];
+  var Activity = class {
+    last;
+    doc;
+    before = /* @__PURE__ */ new WeakMap();
+    now;
+    constructor(doc2, now) {
+      this.doc = doc2;
+      this.now = now;
+      this.last = now();
+      for (const t of ACTS) doc2.addEventListener(t, this.onAct, { capture: true, passive: true });
+    }
+    onAct = (e) => {
+      this.last = this.now();
+      if (e.type !== "pointerdown" && e.type !== "keydown") return;
+      for (const f of this.doc.querySelectorAll(FIELDS)) if (!this.before.has(f)) this.before.set(f, textOf(f));
+    };
+    unsaved() {
+      for (const f of this.doc.querySelectorAll(FIELDS)) {
+        const was = this.before.get(f);
+        const text = textOf(f);
+        if (was !== void 0 && text !== was && text.trim() !== "" && f.getClientRects().length) return true;
+      }
+      return false;
+    }
+    busy() {
+      return this.unsaved() || dialogOpen(this.doc);
+    }
+  };
+
+  // src/update/power.ts
+  var NAME2 = "off";
+  var RELOAD_MS = 8e3;
+  var LOOK_MS = 5e3;
+  var IDLE_MS = 6e4;
+  function readOff(saved) {
+    const r = saved.read(NAME2);
+    return r && typeof r.at === "number" && typeof r.version === "string" ? { at: r.at, version: r.version } : null;
+  }
+  var Power = class {
+    /** What the switch shows. */
+    on;
+    /** Whether the modules run on this page. */
+    running;
+    d;
+    act;
+    startedOff;
+    note = "";
+    waiting = false;
+    closed = false;
+    constructor(d) {
+      this.d = d;
+      this.on = this.running = readOff(d.saved) === null;
+      this.startedOff = !this.on;
+      this.act = new Activity(d.win.document, () => Date.now());
+      d.saved.onOtherTab((name) => {
+        if (name === NAME2) this.follow();
+      });
+      d.win.addEventListener("pageshow", (e) => {
+        if (e.persisted) this.follow();
+      });
+    }
+    /** The player pressed the switch. */
+    set(on) {
+      if (this.note === "reloading") return this.d.changed();
+      this.on = on;
+      if (!on) {
+        this.halt();
+        if (this.save()) return this.reload();
+        this.say("here");
+        return this.trySavingLater();
+      }
+      if (readOff(this.d.saved)) this.d.saved.write(NAME2, null);
+      if (!readOff(this.d.saved)) return this.reload();
+      this.on = false;
+      this.say("stuck");
+    }
+    /**
+     * Saves that the Companion is off. True when a reload will then find it off.
+     * Saving can cost us the newer copy. The older one underneath may not know this switch, so then nothing stays saved.
+     */
+    save() {
+      const { win: win2, saved, version } = this.d;
+      const newerCopy = win2.__nlcSaved === version;
+      if (newerCopy && saved.script() === null) return false;
+      saved.write(NAME2, { at: Date.now(), version });
+      if (readOff(saved) && !(newerCopy && saved.script() === null)) return true;
+      if (readOff(saved)) saved.write(NAME2, null);
+      return false;
+    }
+    /** Off in this tab only. Once there is room it is saved after all, before an update can reload the page with everything on. */
+    trySavingLater() {
+      this.d.win.setTimeout(() => {
+        if (this.closed || this.note !== "here") return;
+        if (!this.save()) return this.trySavingLater();
+        this.say("refresh");
+        this.reloadWhenQuiet();
+      }, LOOK_MS);
+    }
+    /** 0.5 is running: this page is no longer ours to reload. */
+    close() {
+      this.closed = true;
+    }
+    /** What the settings menu says under the switch. */
+    says() {
+      if (this.note === "reloading") return ["Reloading the game…"];
+      if (this.note === "refresh") return ["Refresh the page to finish."];
+      if (this.note === "stuck") return ["Your browser’s storage for this site is full, so this couldn’t be saved. The Companion is still off."];
+      if (this.note === "here") return ["Off in this tab until you reload it. Your browser’s storage for this site is full, so this couldn’t be saved."];
+      if (this.on) return ["Something broken? Turn this off to go back to the base game. The page reloads."];
+      const off = readOff(this.d.saved);
+      const out = ["Off. You’re playing the base game, and your settings are kept."];
+      if (off && newer(this.d.version, off.version)) out.push(`Version ${this.d.version} arrived after you turned this off.`);
+      return out;
+    }
+    /** Another tab used the switch. This one stops at once, and reloads when that loses nothing. */
+    follow() {
+      if (this.closed) return;
+      if (this.note === "here" && !readOff(this.d.saved)) return;
+      this.on = readOff(this.d.saved) === null;
+      if (!this.on) this.halt();
+      this.say(this.due() ? "refresh" : "");
+      this.reloadWhenQuiet();
+    }
+    /** True when this page isn't what the switch says. A page that was stopped still holds what the modules left behind. */
+    due() {
+      return this.on ? !this.running : !this.startedOff;
+    }
+    reloadWhenQuiet() {
+      if (this.waiting || this.closed || !this.due()) return;
+      if (Date.now() - this.act.last >= IDLE_MS && !this.act.busy()) return this.reload();
+      this.waiting = true;
+      this.d.win.setTimeout(() => {
+        this.waiting = false;
+        this.reloadWhenQuiet();
+      }, LOOK_MS);
+    }
+    halt() {
+      if (!this.running) return;
+      this.running = false;
+      this.d.stop();
+    }
+    reload() {
+      const { win: win2 } = this.d;
+      this.say("reloading");
+      win2.setTimeout(() => {
+        if (!this.closed) this.say("refresh");
+      }, RELOAD_MS);
+      win2.location.reload();
+    }
+    say(note) {
+      this.note = note;
+      this.d.changed();
+    }
+  };
 
   // src/ui/updateBar.ts
   var UpdateBar = class {
@@ -3500,52 +6061,6 @@ const NLC_VERSION = "1.0.1";
     }
   };
 
-  // src/update/busy.ts
-  var BOXES = '[role="dialog"],[role="alertdialog"],dialog[open],[class*="modal"],[class*="dialog"],[class*="overlay"],[class*="backdrop"],[class*="shade"]';
-  var BOX_NAME = /(^|-)(modal|dialog|overlay|backdrop|shade)$/;
-  var NOT_BOXES = /* @__PURE__ */ new Set(["planet-theme-overlay", "sidebar-backdrop"]);
-  function dialogOpen(doc2) {
-    for (const e of doc2.querySelectorAll(BOXES)) {
-      const names = [...e.classList];
-      if (names.some((n) => NOT_BOXES.has(n))) continue;
-      if (!e.matches('[role="dialog"],[role="alertdialog"],dialog') && !names.some((n) => BOX_NAME.test(n))) continue;
-      const s = doc2.defaultView.getComputedStyle(e);
-      if (e.getClientRects().length && s.visibility !== "hidden" && s.opacity !== "0") return true;
-    }
-    return false;
-  }
-  var FIELDS = 'textarea,[contenteditable=""],[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=hidden])';
-  var textOf = (e) => "value" in e ? String(e.value) : e.textContent ?? "";
-  var ACTS = ["pointerdown", "keydown", "wheel", "touchstart"];
-  var Activity = class {
-    last;
-    doc;
-    before = /* @__PURE__ */ new WeakMap();
-    now;
-    constructor(doc2, now) {
-      this.doc = doc2;
-      this.now = now;
-      this.last = now();
-      for (const t of ACTS) doc2.addEventListener(t, this.onAct, { capture: true, passive: true });
-    }
-    onAct = (e) => {
-      this.last = this.now();
-      if (e.type !== "pointerdown" && e.type !== "keydown") return;
-      for (const f of this.doc.querySelectorAll(FIELDS)) if (!this.before.has(f)) this.before.set(f, textOf(f));
-    };
-    unsaved() {
-      for (const f of this.doc.querySelectorAll(FIELDS)) {
-        const was = this.before.get(f);
-        const text = textOf(f);
-        if (was !== void 0 && text !== was && text.trim() !== "" && f.getClientRects().length) return true;
-      }
-      return false;
-    }
-    busy() {
-      return this.unsaved() || dialogOpen(this.doc);
-    }
-  };
-
   // src/update/updater.ts
   var MIN = 6e4;
   var TIMES = {
@@ -3564,7 +6079,15 @@ const NLC_VERSION = "1.0.1";
     /** Our own clock standing still for longer than this means the device slept or the page was put aside. */
     asleep: 2 * MIN
   };
+  var RETRY = [5e3, 15e3, 45e3];
   var MISSES = { offer: 2, stop: 5 };
+  var Refused = class extends Error {
+    status;
+    constructor(status, text) {
+      super(`${status} ${text.slice(0, 80)}`.trim());
+      this.status = status;
+    }
+  };
   var Updater = class {
     d;
     ask;
@@ -3652,43 +6175,75 @@ const NLC_VERSION = "1.0.1";
     }
     async checkNow(gap) {
       const { saved } = this.d;
-      const ago = Date.now() - readRecord(saved).at;
-      if (this.checking || this.d.blocked() || ago >= 0 && ago < gap) return;
+      const { at, retry } = readRecord(saved);
+      const now = Date.now();
+      const due = now < at || (retry ? now >= retry.next : now - at >= gap);
+      if (this.checking || this.d.blocked() || !due) return;
       this.checking = true;
+      let file = "version.json";
       try {
         changeRecord(saved, (r) => {
-          r.at = Date.now();
+          r.at = now;
         });
-        const rel = readRelease(await this.get(`version.json?t=${Date.now()}`, (res) => res.json()));
-        if (!rel || !newer(rel.version, this.version)) return;
-        if (isBad(readRecord(saved), rel.version)) return;
-        if (this.noticeSaved() && !newer(rel.version, this.ready.version)) return;
-        await this.take(rel);
-      } catch {
+        const rel = readRelease(await this.get(file, (res) => res.json()));
+        if (rel && this.wanted(rel)) {
+          file = `versions/nl-companion-${rel.version}.user.js`;
+          const bytes = await this.get(file, (res) => res.arrayBuffer());
+          if (!this.d.blocked()) await this.take(rel, bytes);
+        }
+        changeRecord(saved, (r) => {
+          r.retry = null;
+        });
+      } catch (e) {
+        if (!this.d.blocked()) this.badAnswer(file, e);
       } finally {
         this.checking = false;
       }
     }
-    async take(rel) {
-      if (rel.size > MAX_SCRIPT || !this.mayRunSaved()) return this.offer(rel.version);
-      const missed = countOf(readRecord(this.d.saved).misses, rel.version);
-      if (missed >= MISSES.offer) this.offer(rel.version);
-      if (missed >= MISSES.stop) return;
-      let code;
-      try {
-        const bytes = await this.get(`versions/nl-companion-${rel.version}.user.js`, (res) => res.arrayBuffer());
-        if (bytes.byteLength !== rel.size || await sha256(bytes) !== rel.sha256) throw new Error("checksum");
-        code = new TextDecoder().decode(bytes);
-        if (versionOf(code) !== rel.version) throw new Error("version");
-      } catch {
-        changeRecord(this.d.saved, (r) => {
-          r.misses = { version: rel.version, n: missed + 1 };
-        });
-        if (missed + 1 >= MISSES.offer) this.offer(rel.version);
-        return;
+    /** A bad answer is often gone seconds later. The time of the next try is saved, so it outlives a reload. */
+    badAnswer(file, e) {
+      const { saved, win: win2 } = this.d;
+      const why = e instanceof Refused ? e.message : e instanceof Error ? e.name : "unknown";
+      const n = readRecord(saved).retry?.n ?? 0;
+      const wait = e instanceof Refused && e.status >= 400 && e.status < 500 ? void 0 : RETRY[n];
+      const now = Date.now();
+      changeRecord(saved, (r) => {
+        r.trouble = { at: now, file, why };
+        r.retry = wait === void 0 ? null : { n: n + 1, next: now + wait };
+      });
+      if (wait !== void 0) win2.setTimeout(() => void this.check(TIMES.every), wait);
+      else {
+        const version = file.match(/^versions\/nl-companion-(.+)\.user\.js$/)?.[1];
+        if (version) this.missed(version);
       }
+    }
+    /** Is this release worth downloading here and now? */
+    wanted(rel) {
+      const r = readRecord(this.d.saved);
+      if (!newer(rel.version, this.version) || isBad(r, rel.version)) return false;
+      if (this.noticeSaved() && !newer(rel.version, this.ready.version)) return false;
+      if (rel.size > MAX_SCRIPT || !this.mayRunSaved()) {
+        this.offer(rel.version);
+        return false;
+      }
+      const n = countOf(r.misses, rel.version);
+      if (n >= MISSES.offer) this.offer(rel.version);
+      return n < MISSES.stop;
+    }
+    async take(rel, bytes) {
+      const whole = bytes.byteLength === rel.size && await sha256(bytes) === rel.sha256;
+      const code = whole ? new TextDecoder().decode(bytes) : "";
+      if (versionOf(code) !== rel.version) return this.missed(rel.version);
       if (this.d.saved.keepScript(code) !== "saved") return this.offer(rel.version);
       this.noticeSaved();
+    }
+    /** Once can be a bad moment. Twice, and the player gets the link. */
+    missed(version) {
+      const n = countOf(readRecord(this.d.saved).misses, version) + 1;
+      changeRecord(this.d.saved, (r) => {
+        r.misses = { version, n };
+      });
+      if (n >= MISSES.offer) this.offer(version);
     }
     mayRunSaved() {
       try {
@@ -3704,8 +6259,8 @@ const NLC_VERSION = "1.0.1";
       const stop = new win2.AbortController();
       const timer = win2.setTimeout(() => stop.abort(), TIMES.timeout);
       try {
-        const res = await this.ask(base + file, { cache: "no-store", credentials: "omit", signal: stop.signal });
-        if (!res.ok) throw new Error(String(res.status));
+        const res = await this.ask(`${base}${file}${file.endsWith(".json") ? `?t=${Date.now()}` : ""}`, { cache: "no-store", credentials: "omit", signal: stop.signal });
+        if (!res.ok) throw new Refused(res.status, await res.text().catch(() => ""));
         return await read(res);
       } finally {
         win2.clearTimeout(timer);
@@ -3738,7 +6293,59 @@ const NLC_VERSION = "1.0.1";
   function boot(saved) {
     win.__nlc1 = NLC_VERSION;
     if (win.__nl2) return void whenBody(sayOff);
+    let modules = null;
     const settings = new Settings(saved);
+    const power = new Power({ win, saved, version: NLC_VERSION, stop: () => attempt(() => modules?.stop()), changed: () => {
+      panel.refresh();
+      guide.refresh();
+      shell.place();
+    } });
+    const panel = new Panel(doc, {
+      settings,
+      power,
+      version: NLC_VERSION,
+      trouble: (id) => modules?.trouble(id) ?? "",
+      tableProblem: () => modules?.tableProblem() ?? null,
+      unknown: () => unknownBadges(doc),
+      openGuide: (id) => guide.open(id)
+    });
+    const guide = new Guide(doc, { off: () => !power.on, isOn: (id) => settings.isModuleOn(id), openSettings: (id) => panel.open(id) });
+    const shell = new Shell({
+      win,
+      isOn: () => power.on,
+      openGuide: () => guide.open(),
+      openSettings: () => panel.open(),
+      page: () => {
+        if (win.__nl2) stepAside();
+        else if (power.running) attempt(() => modules?.page());
+        return !win.__nl2;
+      }
+    });
+    let aside = false;
+    function stepAside() {
+      if (aside) return;
+      aside = true;
+      power.close();
+      attempt(() => modules?.stop());
+      shell.remove();
+      sayOff();
+    }
+    addStyle(doc, "nlc-style", CSS2);
+    whenBody(() => shell.start());
+    if (power.running) modules = startModules(saved, settings, { stepAside, redraw: () => {
+      panel.refresh();
+      guide.refresh();
+    }, openSettings: (id) => panel.open(id) });
+    if (aside) modules?.stop();
+  }
+  function attempt(fn) {
+    try {
+      fn();
+    } catch (e) {
+      console.warn("[Nexus Legacy Companion]", e);
+    }
+  }
+  function startModules(saved, settings, page) {
     const needsNow = () => settings.isModuleOn("badges") ? needsOf(settings.data) : /* @__PURE__ */ new Set();
     const hideNow = () => settings.isModuleOn("badges") ? hideCss(settings.data.game) : "";
     let needs = needsNow();
@@ -3752,36 +6359,25 @@ const NLC_VERSION = "1.0.1";
       showing: (key2) => !!board?.sources.has(key2),
       changed: () => soon(),
       blocked: () => {
-        if (win.__nl2) turnOff();
+        if (win.__nl2) page.stepAside();
         return off;
       },
       onPlayer: (who) => {
         settings.load(who);
-        panel.refresh();
-        guide.refresh();
+        page.redraw();
       }
     });
+    const tables = new Tables({ win, hub, settings, blocked: () => off || !!win.__nl2, openValues: () => page.openSettings("tables") });
+    const tablesNow = () => attempt(() => tables.apply(!off && !win.__nl2 && settings.isModuleOn("tables")));
     const menu = new MenuBadges(doc, (to) => void go(win, to), () => hub.serverNow());
-    const panel = new Panel(doc, {
-      settings,
-      version: NLC_VERSION,
-      trouble: (id) => {
-        const b = BADGES.find((x) => x.id === id);
-        if (b?.needs.some((n) => hub.unavailable(n))) return hub.commandCenter ? "The game refused the data for this one" : "Needs Command Center";
-        return board?.broken.has(id) ? "Stopped working. The others are not affected" : "";
-      },
-      tableProblem: () => hub.table.problem,
-      unknown: () => unknownBadges(doc),
-      openGuide: (id) => guide.open(id)
-    });
-    const guide = new Guide(doc, { isOn: (id) => settings.isModuleOn(id), openSettings: (id) => panel.open(id) });
     function soon() {
       if (drawTimer === null && !off) drawTimer = win.setTimeout(draw, 60);
     }
     function draw() {
       drawTimer = null;
       if (off) return;
-      if (win.__nl2) return turnOff();
+      if (win.__nl2) return page.stepAside();
+      attempt(() => tables.changed());
       if (hub.player !== null) noteGenesis();
       if (hub.player === null || !settings.isModuleOn("badges")) {
         if (board) menu.draw({ menu: /* @__PURE__ */ new Map(), tab: /* @__PURE__ */ new Map(), broken: /* @__PURE__ */ new Set(), sources: /* @__PURE__ */ new Set() }, []);
@@ -3814,79 +6410,49 @@ const NLC_VERSION = "1.0.1";
       if (hub.store.data("leader")) out.push({ menu: "leader", label: "Leader", icon: "/images/ui-icons/flagship.webp", go: { path: "/leadership" }, here: /^\/leadership/ });
       return out;
     }
-    function placeButtons() {
-      const foot = doc.querySelector("aside.sidebar .sidebar-footer");
-      if (!foot || foot.querySelector(".nlc-open")) return;
-      foot.prepend(
-        footButton("nlc-guide-open", "Companion guide", "/images/nav/guide.webp", () => guide.open()),
-        footButton("nlc-open", "Companion settings", "/images/nav/commandCenter.webp", () => panel.open())
-      );
-    }
-    function footButton(cls, label, art, open) {
-      const b = el(doc, "button", `sidebar-link ${cls}`);
-      b.type = "button";
-      const icon = el(doc, "span", "sidebar-link-icon sidebar-link-art");
-      icon.style.backgroundImage = `url(${art})`;
-      icon.setAttribute("aria-hidden", "true");
-      b.append(icon, el(doc, "span", "sidebar-link-label", label));
-      b.addEventListener("click", open);
-      return b;
-    }
     settings.onChange(() => {
       if (off) return;
       needs = needsNow();
       addStyle(doc, "nlc-hide", hideNow());
       hub.needsChanged();
+      tablesNow();
       soon();
     });
     saved.onOtherTab((name) => {
-      if (settings.reloadIf(name)) {
-        panel.refresh();
-        guide.refresh();
-      }
+      if (settings.reloadIf(name)) page.redraw();
       hub.table.otherTab(name);
     });
-    addStyle(doc, "nlc-style", CSS);
     addStyle(doc, "nlc-hide", hideNow());
-    let placeTimer = null;
-    const watch = new MutationObserver(() => {
-      if (placeTimer !== null || off) return;
-      placeTimer = win.setTimeout(() => {
-        placeTimer = null;
-        if (off) return;
-        if (win.__nl2) return turnOff();
-        placeButtons();
-        menu.place();
-      }, 120);
-    });
-    whenBody(() => {
-      if (!off) {
-        watch.observe(doc.body, { childList: true, subtree: true });
-        placeButtons();
-      }
-    });
-    function turnOff() {
-      if (off) return;
-      off = true;
-      watch.disconnect();
-      hub.stop();
-      menu.remove();
-      for (const e of doc.querySelectorAll(".nlc-open,.nlc-guide-open,.nlc-shade,#nlc-hide")) e.remove();
-      sayOff();
-    }
+    whenBody(tablesNow);
     const begin = () => win.setTimeout(() => {
-      if (win.__nl2) return turnOff();
+      if (win.__nl2) return page.stepAside();
       if (!off) hub.start();
     }, LIMITS.startDelay);
     if (doc.readyState === "complete") begin();
     else win.addEventListener("load", begin, { once: true });
+    return {
+      stop() {
+        if (off) return;
+        off = true;
+        for (const part of [() => tables.stop(), () => hub.stop(), () => menu.remove(), () => doc.getElementById("nlc-hide")?.remove()]) attempt(part);
+      },
+      page: () => {
+        if (!off) for (const part of [() => menu.place(), () => tables.check()]) attempt(part);
+      },
+      trouble(id) {
+        const b = BADGES.find((x) => x.id === id);
+        if (b?.needs.some((n) => hub.unavailable(n))) return hub.commandCenter ? "The game refused the data for this one" : "Needs Command Center";
+        return board?.broken.has(id) ? "Stopped working. The others are not affected" : "";
+      },
+      tableProblem: () => hub.table.problem
+    };
   }
   function whenBody(fn) {
     if (doc.body) fn();
     else doc.addEventListener("DOMContentLoaded", fn, { once: true });
   }
   function sayOff() {
-    addStyle(doc, "nlc-style", CSS);
+    addStyle(doc, "nlc-style", CSS2);
     if (doc.querySelector(".nlc-note")) return;
     const note = el(doc, "div", "nlc-note");
     note.setAttribute("role", "status");
