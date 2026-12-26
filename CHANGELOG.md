@@ -1,5 +1,14 @@
 # Release notes
 
+## 1.2.0
+
+- New module, Ally Help: one page in the left menu, above Alliance, to ask your alliance for help with your buildings and research and to send help to allies. You see it when you are in an alliance.
+- Every job shows how much time help saves or could save, and the biggest saving comes first. Ask for all asks for every job worth asking for.
+- Ask for help is grey when help would save less than 10 minutes, here and in the planet tables. You can change the number in settings. Send help is grey when the job finishes before your shuttle gets there.
+- When you start a building that takes an hour or more, a small window offers to ask for help. Settings can turn it off or change the hours.
+- Two new badges on Ally Help: jobs you haven't asked help for, and allies you can help now.
+- In the planet tables, the Ask for help button says how much time help can save.
+
 ## 1.1.1
 
 - The section headers in the planet tables stand out from the rows.
