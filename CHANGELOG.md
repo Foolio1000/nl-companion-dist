@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.13
+
+- New setting in General: Tone down the UI. Turn it on if the game looks too bright, loud or colorful to you. Colors get softer, glow and most blinking stop, and the space background and banner pictures are hidden. Planets, ships, resources, badges and warnings stay. It is off until you turn it on.
+
 ## 1.2.12
 
 - Click the Messages badge to open the newest unread message. Each line on its list opens its own.
