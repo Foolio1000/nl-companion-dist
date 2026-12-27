@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.19
+
+- Research: the bar at the top shows how many fragments you have, on every tab.
+
 ## 1.2.18
 
 - Safety stop: if the game ever warns about unsupported automation, the whole Companion stops at once in every tab and tells you why. It sends the game nothing and stays off until you turn it on again at the top of Companion settings.
