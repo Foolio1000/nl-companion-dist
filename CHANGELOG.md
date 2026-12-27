@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.29
+
+- The Leader box in the launch bar now says Include.
+
 ## 1.2.28
 
 - A planet's name in our tables is now a link. Your own planet opens on the page the row is about: Buildings for a building, Research for research, Overview for a fleet. An ally's planet opens in the galaxy view.
