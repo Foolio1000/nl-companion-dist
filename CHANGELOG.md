@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.2.35
+
+- Every page and table now stays as you left it, after a reload and when you change planets. New are the sorting on Buildings, Research and Shipyard, the filter, sorting and closed sections on Ally Help, and the sorting and closed sections on Templates. Research opens on Artifacts, Recycling or Projects again if you left it there, and the Templates tab comes back after a reload. Search text and opened rows start again.
+- Badges, Building repairs now opens Buildings on that planet, where each damaged building has a Repair button. It opened Overview.
+- Badges, Leader idle now opens Expeditions on the Fleet page. It opened Active.
+- Badges, Moon Dockyard idle now opens the moon's Dockyard. It opened the Garrison.
+
 ## 1.2.34
 
 - Gray now only means that a button can't be used. Helper buttons such as Max, Hide and Close are a thin blue outline, and the main button of a row is a stronger blue.
