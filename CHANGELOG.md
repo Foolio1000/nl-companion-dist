@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.15
+
+- Badges on the Fleet page's tabs no longer open a list when you hover over them. The Fleet badge in the left menu still does.
+
 ## 1.2.14
 
 - Tone down the UI no longer makes the whole game darker and duller. The game's normal colors are back, and the glow and pictures are still gone.
