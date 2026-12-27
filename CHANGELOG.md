@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.34
+
+- Gray now only means that a button can't be used. Helper buttons such as Max, Hide and Close are a thin blue outline, and the main button of a row is a stronger blue.
+
 ## 1.2.33
 
 - The planet list now has a shipyard icon for each yard on planets with two: P for the Planetary Shipyard, O for the Orbital Shipyard. Each one is muted on its own, and the Shipyard badge follows. A planet you had muted before stays muted for both yards until you show one again.
