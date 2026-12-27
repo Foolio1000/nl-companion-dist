@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.44
+
+- Badges, Fewer than 3 active artifacts is now called Free artifact slot and counts your real number of slots. A scientist leader at level 15 has a fourth one, going by the game’s code. If you had turned the badge off, it stays off.
+
 ## 1.2.43
 
 - Badges, Building repairs and Negative energy no longer wait for up to an hour. After an attack or a finished building they show within minutes, also with many planets. When something changes energy everywhere, such as research, they usually show within about 20 minutes for up to about 16 planets and moons.
