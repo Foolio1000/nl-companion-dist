@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.24
+
+- Fixed: the badge for a new Genesis base or Genesis Core signal could stay away for hours, also after a reload. It now shows within seconds of the game's message. The same goes for artifacts your fleets bring home and outposts whose asteroid field has run out.
+
 ## 1.2.23
 
 - Companion settings: the version is at the top, next to the title.
