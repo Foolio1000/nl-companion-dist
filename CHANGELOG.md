@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.25
+
+- New in PVE: Relocate on an outpost opens a list of the 10 nearest belts, with distance, richness, hydrogen and travel time. Relocate in a row sends the outpost there at once, without another question, and a move can't be cancelled. You can switch to another resource, or type the field ID of any other belt. With PVE off, the game's own form is back.
+
 ## 1.2.24
 
 - Fixed: the badge for a new Genesis base or Genesis Core signal could stay away for hours, also after a reload. It now shows within seconds of the game's message. The same goes for artifacts your fleets bring home and outposts whose asteroid field has run out.
