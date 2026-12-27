@@ -1,5 +1,17 @@
 # Release notes
 
+## 1.2.39
+
+- Every calculation in the badges and tables was checked against the game’s own code and real numbers. What was wrong:
+- Badges, Negative energy now also counts what the buildings in the queue will use. Before, it could go away while the planet stayed short. It also counts a demolition in the queue.
+- Buildings, Storage Complex now shows the room a level really adds. It said 10,000 for every level, while level 15 can add over 3 million. Rare storage has its own number.
+- Buildings, population and population growth now count the planet’s bonuses.
+- Buildings, Bio Complex on a Terra planet now shows its real output, which is double, and the ROI follows. Rare Extractor now uses its own rule.
+- Buildings, the first level of a resource the planet doesn't make yet now counts your bonuses.
+- Buildings, what a level makes and uses is now right for a building at lower power, and what it uses on a planet that is short of energy.
+- Research, Fleet Coordination now counts a fleet slot for each level.
+- Shipyard, the time for several ships is now rounded as in the game. It could be a little too long.
+
 ## 1.2.38
 
 - Badges: a click on Building repairs, Negative energy, Idle mining or one of the two Ally Help badges always shows what it is about, also when the filter or a closed section you left there would hide it. The page is back as you left it on your next visit.
