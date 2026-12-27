@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.2.22
+
+- Tone down the UI: clearer colors. The line icons in the menu are blue instead of gray, Command Center's is gold, sections are a deeper blue, and progress bars have the game's full colors again. Fleets have their mission's color at the edge.
+- Tables: red, green, gold and blue are clearer, on numbers, buttons and section headers. This is the same with Tone down the UI off.
+
 ## 1.2.21
 
 - Buildings, Research and Shipyard: a section you close in one tab now closes in your other open tabs too.
