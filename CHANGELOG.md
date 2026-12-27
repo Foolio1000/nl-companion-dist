@@ -1,5 +1,15 @@
 # Release notes
 
+## 1.2.20
+
+- Fixed: when a planet's ships load slowly, a template could go in with the ships of the planet you were on before, so the fleet left without some of its ships. Launch now waits for the right ships.
+- Fixed: the launch bar could switch you back to its own planet after you chose another one.
+- Fixed: a number you typed in the Shipyard while an order was on its way was set back to 1.
+- Fixed: with two game windows side by side, the Companion could read from the game more often than its own limit.
+- Fixed: sending many fleets while a storage or repair badge showed could freeze the other badges for up to 40 minutes.
+- Badges that need Command Center go away when it runs out, instead of showing old numbers.
+- Going back to an older version keeps settings it doesn't know. This works from 1.2.20 on.
+
 ## 1.2.19
 
 - Research: the bar at the top shows how many fragments you have, on every tab.
