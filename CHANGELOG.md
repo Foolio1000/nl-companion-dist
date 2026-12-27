@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.18
+
+- Safety stop: if the game ever warns about unsupported automation, the whole Companion stops at once in every tab and tells you why. It sends the game nothing and stays off until you turn it on again at the top of Companion settings.
+
 ## 1.2.17
 
 - Tone down the UI, second version. The game's icons become plain line icons in the menu and on the pages, and icons that only repeat the words next to them are gone.
