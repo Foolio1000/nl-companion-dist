@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.38
+
+- Badges: a click on Building repairs, Negative energy, Idle mining or one of the two Ally Help badges always shows what it is about, also when the filter or a closed section you left there would hide it. The page is back as you left it on your next visit.
+
 ## 1.2.37
 
 - Badges, Negative energy now goes away as soon as the energy buildings in the queue cover the gap. It counted too little for them: it left out the planet's bonuses, and that each level adds more than the one before.
