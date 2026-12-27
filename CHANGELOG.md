@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.30
+
+- A click on an ally's planet now also scrolls the game's system panel to that planet. It could be out of view, below the asteroid fields.
+
 ## 1.2.29
 
 - The Leader box in the launch bar now says Include.
