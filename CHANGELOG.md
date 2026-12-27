@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.14
+
+- Tone down the UI no longer makes the whole game darker and duller. The game's normal colors are back, and the glow and pictures are still gone.
+
 ## 1.2.13
 
 - New setting in General: Tone down the UI. Turn it on if the game looks too bright, loud or colorful to you. Colors get softer, glow and most blinking stop, and the space background and banner pictures are hidden. Planets, ships, resources, badges and warnings stay. It is off until you turn it on.
