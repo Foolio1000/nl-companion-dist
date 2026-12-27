@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.37
+
+- Badges, Negative energy now goes away as soon as the energy buildings in the queue cover the gap. It counted too little for them: it left out the planet's bonuses, and that each level adds more than the one before.
+
 ## 1.2.36
 
 - Tone down the UI: more icons that only repeat the words next to them are gone, such as on the Leader page, Market, Station Operations and in chat.
