@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.40
+
+- Tone down the UI: the last icons that only repeat the words next to them are gone, such as on Cards and List on Station Operations, on Upgrade and Repair, and in the titles of dialogs. An icon that turns while something is busy now stays.
+
 ## 1.2.39
 
 - Every calculation in the badges and tables was checked against the game’s own code and real numbers. What was wrong:
