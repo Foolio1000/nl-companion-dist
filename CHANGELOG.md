@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.43
+
+- Badges, Building repairs and Negative energy no longer wait for up to an hour. After an attack or a finished building they show within minutes, also with many planets. When something changes energy everywhere, such as research, they usually show within about 20 minutes for up to about 16 planets and moons.
+
 ## 1.2.42
 
 - Updates: when GitHub is down for a while, the Companion keeps trying until the new version arrives. Before, it could give up on that version after five failed checks.
