@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.2.41
+
+- Badges show by themselves, without opening their page first. Most appear within about five minutes of a change. A paused route or an outpost that can be upgraded can take about 20, and longer in a very busy hour. With many planets, damage and missing energy can take up to an hour.
+- The Companion now reads what changed, instead of going round every planet. In a busy hour that is about 80 reads, and never more than 120. Companion settings tell you when that holds badges back.
+- An outpost that arrives where the asteroid belt is already gone now shows its badge at once.
+
 ## 1.2.40
 
 - Tone down the UI: the last icons that only repeat the words next to them are gone, such as on Cards and List on Station Operations, on Upgrade and Repair, and in the titles of dialogs. An icon that turns while something is busy now stays.
