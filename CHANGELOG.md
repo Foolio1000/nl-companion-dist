@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.26
+
+- New on Expeditions and Patrol: a Leader box in the launch bar. Tick it to send your leader along. When they can't come, it says why, such as where they are or when they're back. The tick isn't remembered, so set it for each launch.
+
 ## 1.2.25
 
 - New in PVE: Relocate on an outpost opens a list of the 10 nearest belts, with distance, richness, hydrogen and travel time. Relocate in a row sends the outpost there at once, without another question, and a move can't be cancelled. You can switch to another resource, or type the field ID of any other belt. With PVE off, the game's own form is back.
