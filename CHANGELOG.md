@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.2.27
+
+- Tone down the UI is rebuilt. When it is on, the left menu has plain line icons, and fleets, reports and other rows on the Fleet tabs have no picture at the front. Some system messages lose theirs too.
+- Everything else it changed is back to the game's own: colors, fonts, backgrounds, labels, buttons and the icons on the pages.
+
 ## 1.2.26
 
 - New on Expeditions and Patrol: a Leader box in the launch bar. Tick it to send your leader along. When they can't come, it says why, such as where they are or when they're back. The tick isn't remembered, so set it for each launch.
