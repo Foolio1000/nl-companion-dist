@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.36
+
+- Tone down the UI: more icons that only repeat the words next to them are gone, such as on the Leader page, Market, Station Operations and in chat.
+
 ## 1.2.35
 
 - Every page and table now stays as you left it, after a reload and when you change planets. New are the sorting on Buildings, Research and Shipyard, the filter, sorting and closed sections on Ally Help, and the sorting and closed sections on Templates. Research opens on Artifacts, Recycling or Projects again if you left it there, and the Templates tab comes back after a reload. Search text and opened rows start again.
