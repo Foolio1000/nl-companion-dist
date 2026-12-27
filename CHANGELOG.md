@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.33
+
+- The planet list now has a shipyard icon for each yard on planets with two: P for the Planetary Shipyard, O for the Orbital Shipyard. Each one is muted on its own, and the Shipyard badge follows. A planet you had muted before stays muted for both yards until you show one again.
+
 ## 1.2.32
 
 - Each module's section in Companion settings can be closed and opened with a click on its bar. The settings remember which ones you closed.
