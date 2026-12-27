@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.23
+
+- Companion settings: the version is at the top, next to the title.
+
 ## 1.2.22
 
 - Tone down the UI: clearer colors. The line icons in the menu are blue instead of gray, Command Center's is gold, sections are a deeper blue, and progress bars have the game's full colors again. Fleets have their mission's color at the edge.
