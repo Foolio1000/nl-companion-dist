@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.2.31
+
+- The Ally Help badge now counts every ally you could help. Before, it never showed more than your free fleet slots or shuttles.
+- The Relocate list shows richness as a pill: the richer the belt, the greener.
+
 ## 1.2.30
 
 - A click on an ally's planet now also scrolls the game's system panel to that planet. It could be out of view, below the asteroid fields.
