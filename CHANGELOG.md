@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.42
+
+- Updates: when GitHub is down for a while, the Companion keeps trying until the new version arrives. Before, it could give up on that version after five failed checks.
+
 ## 1.2.41
 
 - Badges show by themselves, without opening their page first. Most appear within about five minutes of a change. A paused route or an outpost that can be upgraded can take about 20, and longer in a very busy hour. With many planets, damage and missing energy can take up to an hour.
