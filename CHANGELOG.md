@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.2.32
+
+- Each module's section in Companion settings can be closed and opened with a click on its bar. The settings remember which ones you closed.
+- Tone down the UI hides more. Icons that only repeat the words next to them are gone from tabs, titles and buttons. So are the large mission picture on Overview, the ship on the Flagship button, and the pictures in the Construction queue and on the choices in Patrol and Expeditions.
+
 ## 1.2.31
 
 - The Ally Help badge now counts every ally you could help. Before, it never showed more than your free fleet slots or shuttles.
