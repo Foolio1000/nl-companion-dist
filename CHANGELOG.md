@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.2.21
+
+- Buildings, Research and Shipyard: a section you close in one tab now closes in your other open tabs too.
+- The Buildings, Research and Shipyard buttons above the table are gone. The left menu has them.
+
 ## 1.2.20
 
 - Fixed: when a planet's ships load slowly, a template could go in with the ships of the planet you were on before, so the fleet left without some of its ships. Launch now waits for the right ships.
