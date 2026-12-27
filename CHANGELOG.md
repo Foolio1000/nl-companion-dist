@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.2.17
+
+- Tone down the UI, second version. The game's icons become plain line icons in the menu and on the pages, and icons that only repeat the words next to them are gone.
+- With it on, the game's text is less bold, labels lose their boxes, and buttons and progress bars are calmer. The list of active fleets shows no pictures.
+- The stars behind the page are back, and sections stand out more from them.
+
 ## 1.2.16
 
 - Shipyard: the search finds ships by name only.
