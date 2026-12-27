@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.2.16
+
+- Shipyard: the search finds ships by name only.
+- Shipyard: large numbers in the Here, Crew and cost columns are no longer cut off.
+
 ## 1.2.15
 
 - Badges on the Fleet page's tabs no longer open a list when you hover over them. The Fleet badge in the left menu still does.
