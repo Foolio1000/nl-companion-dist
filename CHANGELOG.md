@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.51
+
+- PVE: Fleet, Surveys has a new table at the bottom, Launch Surveys. It lists the 10 nearest systems you can survey, measured from the survey planet you choose above it. Survey sends 1 Probe there at once. The row leaves and the next system moves up. Systems still on cooldown, with a survey of yours on its way, or not fully explored aren’t listed.
+
 ## 1.2.50
 
 - The small window that offers to ask for help now always shows when you start research, or a building on a planet that wasn’t building. Before, it showed only for jobs of an hour or more, and only when help saved enough. The setting for the hours is gone.
