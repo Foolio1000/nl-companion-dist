@@ -29,7 +29,7 @@ You can turn off any part you don't want. The [guide](GUIDE.md) explains them al
 
 ## Install
 
-You only do this once, in Chrome on a computer. Install only from this page, so you know you have the real one.
+You only do this once, in Chrome on a PC. Install only from this page, so you know you have the real one.
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/), the browser extension that runs the Companion.
 2. Right-click the Tampermonkey icon, choose **Manage Extension**, and turn on **Allow User Scripts**.
@@ -57,5 +57,3 @@ Your settings, templates and to-do list are saved in your browser. The Companion
 ---
 
 Made by a player. Not an official part of Nexus Legacy.
-
-Open source under the [MIT license](LICENSE). The icons are from [Lucide](https://lucide.dev), under their own license.
