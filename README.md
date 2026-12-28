@@ -1,8 +1,10 @@
 # Nexus Legacy Companion
 
-A free add-on for the browser game Nexus Legacy. It shows what needs your attention, turns Buildings, Research and Shipyard into tables, and saves you clicks when you send fleets or help allies.
+A free add-on for the browser game Nexus Legacy, for experienced players who want tasks that take many clicks to go faster.
 
-> **Only tested in Chrome on a computer.** It may not work in other browsers or on a phone.
+It adds fleet templates that are easier to maintain and use. It cleans up the UI and takes away some of the noise. And it has more badges, so you know when different things in the game need your attention.
+
+> **Only tested in Chrome on PC**
 
 **[Install](#install)** · **[Guide](GUIDE.md)** · **[Release notes](CHANGELOG.md)** · **[Report a bug, request a feature or ask a question](https://github.com/Foolio1000/nl-companion-dist/issues/new/choose)**
 
@@ -35,8 +37,6 @@ You only do this once, in Chrome on a computer. Install only from this page, so 
 2. Right-click the Tampermonkey icon, choose **Manage Extension**, and turn on **Allow User Scripts**.
 3. **[Click here to install the Companion](https://raw.githubusercontent.com/Foolio1000/nl-companion-dist/main/nl-companion.user.js)**, then press **Install** on the page that opens.
 4. Open Nexus Legacy, or reload it. **Companion guide** and **Companion settings** are now in the left menu.
-
-If you have version 0.5, turn it off in Tampermonkey. The two can't run together.
 
 ### If it doesn't work
 
