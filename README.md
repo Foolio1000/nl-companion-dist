@@ -1,8 +1,6 @@
 # Nexus Legacy Companion
 
-A free add-on for the browser game Nexus Legacy that adds notification features and streamlines tasks.
-
-It adds fleet templates that are easier to maintain and use. It cleans up the UI and takes away some of the noise. And it has more badges, so you know when different things in the game need your attention.
+Nexus Legacy Companion is a free add-on for the browser game [Nexus Legacy](https://nexuslegacy.space/). It has features that streamline common tasks and condense and refine the UI.
 
 > **Only tested in Chrome on PC**
 
