@@ -1,5 +1,151 @@
 # Release notes
 
+## 1.2.53
+
+- Buildings: Cancel no longer asks when you get everything back, also when higher levels in the queue are cancelled with it. It still asks when you would lose something. For ships it now also asks when your storage is too full for the refund.
+
+## 1.2.52
+
+- Badges: you can now choose which messages get a badge. In Companion settings, press Choose types next to Unread messages. Most types are on or off. For artifacts you identify, flagship modules and crew you choose the lowest tier, such as Legendary only. The messages themselves still arrive and stay unread. Everything is on until you change it.
+- “Artifact recovered” is on or off, because the game doesn’t say the tier until the artifact is identified.
+- A new system message shows on the badge sooner, without a read.
+- Companion settings now open with every module’s card closed. Click a card to open it.
+
+## 1.2.51
+
+- PVE: Fleet, Surveys has a new table at the bottom, Launch Surveys. It lists the 10 nearest systems you can survey, measured from the survey planet you choose above it. Survey sends 1 Probe there at once. The row leaves and the next system moves up. Systems still on cooldown, with a survey of yours on its way, or not fully explored aren’t listed.
+
+## 1.2.50
+
+- The small window that offers to ask for help now always shows when you start research, or a building on a planet that wasn’t building. Before, it showed only for jobs of an hour or more, and only when help saved enough. The setting for the hours is gone.
+- It also shows when you start a building right after the last one there ended.
+
+## 1.2.49
+
+- Launch on Expeditions and Patrol, and Relocate for an outpost, now tell you at the bottom of the page how it went: green when the game says the fleet is on its way, red with the reason when it isn’t. With the green message comes the game’s launch sound. It follows the game’s Mute and Fleet sounds.
+- After a launch, these buttons are off until the game has answered, for half a second at least, so a double click sends one fleet.
+- The launch bar says Sent only when the game took the fleet. When the connection fails, it says to check first whether the fleet left.
+
+## 1.2.48
+
+- Patrol no longer has the Leader box in the launch bar. Expeditions keeps it.
+
+## 1.2.47
+
+- The badge for a paused route now shows on Logistics in the menu instead of on Fleet.
+
+## 1.2.46
+
+- For development only: the temporary log from 1.2.45 also notes the developer’s own launches, scans and route changes. In your copy it still does nothing and saves nothing.
+
+## 1.2.45
+
+- For development only: a temporary log of the game’s live events, for three days in the developer’s own browser. In your copy it does nothing and saves nothing. A later version takes it out again.
+
+## 1.2.44
+
+- Badges, Fewer than 3 active artifacts is now called Free artifact slot and counts your real number of slots. A scientist leader at level 15 has a fourth one, going by the game’s code. If you had turned the badge off, it stays off.
+
+## 1.2.43
+
+- Badges, Building repairs and Negative energy no longer wait for up to an hour. After an attack or a finished building they show within minutes, also with many planets. When something changes energy everywhere, such as research, they usually show within about 20 minutes for up to about 16 planets and moons.
+
+## 1.2.42
+
+- Updates: when GitHub is down for a while, the Companion keeps trying until the new version arrives. Before, it could give up on that version after five failed checks.
+
+## 1.2.41
+
+- Badges show by themselves, without opening their page first. Most appear within about five minutes of a change. A paused route or an outpost that can be upgraded can take about 20, and longer in a very busy hour. With many planets, damage and missing energy can take up to an hour.
+- The Companion now reads what changed, instead of going round every planet. In a busy hour that is about 80 reads, and never more than 120. Companion settings tell you when that holds badges back.
+- An outpost that arrives where the asteroid belt is already gone now shows its badge at once.
+
+## 1.2.40
+
+- Tone down the UI: the last icons that only repeat the words next to them are gone, such as on Cards and List on Station Operations, on Upgrade and Repair, and in the titles of dialogs. An icon that turns while something is busy now stays.
+
+## 1.2.39
+
+- Every calculation in the badges and tables was checked against the game’s own code and real numbers. What was wrong:
+- Badges, Negative energy now also counts what the buildings in the queue will use. Before, it could go away while the planet stayed short. It also counts a demolition in the queue.
+- Buildings, Storage Complex now shows the room a level really adds. It said 10,000 for every level, while level 15 can add over 3 million. Rare storage has its own number.
+- Buildings, population and population growth now count the planet’s bonuses.
+- Buildings, Bio Complex on a Terra planet now shows its real output, which is double, and the ROI follows. Rare Extractor now uses its own rule.
+- Buildings, the first level of a resource the planet doesn't make yet now counts your bonuses.
+- Buildings, what a level makes and uses is now right for a building at lower power, and what it uses on a planet that is short of energy.
+- Research, Fleet Coordination now counts a fleet slot for each level.
+- Shipyard, the time for several ships is now rounded as in the game. It could be a little too long.
+
+## 1.2.38
+
+- Badges: a click on Building repairs, Negative energy, Idle mining or one of the two Ally Help badges always shows what it is about, also when the filter or a closed section you left there would hide it. The page is back as you left it on your next visit.
+
+## 1.2.37
+
+- Badges, Negative energy now goes away as soon as the energy buildings in the queue cover the gap. It counted too little for them: it left out the planet's bonuses, and that each level adds more than the one before.
+
+## 1.2.36
+
+- Tone down the UI: more icons that only repeat the words next to them are gone, such as on the Leader page, Market, Station Operations and in chat.
+
+## 1.2.35
+
+- Every page and table now stays as you left it, after a reload and when you change planets. New are the sorting on Buildings, Research and Shipyard, the filter, sorting and closed sections on Ally Help, and the sorting and closed sections on Templates. Research opens on Artifacts, Recycling or Projects again if you left it there, and the Templates tab comes back after a reload. Search text and opened rows start again.
+- Badges, Building repairs now opens Buildings on that planet, where each damaged building has a Repair button. It opened Overview.
+- Badges, Leader idle now opens Expeditions on the Fleet page. It opened Active.
+- Badges, Moon Dockyard idle now opens the moon's Dockyard. It opened the Garrison.
+
+## 1.2.34
+
+- Gray now only means that a button can't be used. Helper buttons such as Max, Hide and Close are a thin blue outline, and the main button of a row is a stronger blue.
+
+## 1.2.33
+
+- The planet list now has a shipyard icon for each yard on planets with two: P for the Planetary Shipyard, O for the Orbital Shipyard. Each one is muted on its own, and the Shipyard badge follows. A planet you had muted before stays muted for both yards until you show one again.
+
+## 1.2.32
+
+- Each module's section in Companion settings can be closed and opened with a click on its bar. The settings remember which ones you closed.
+- Tone down the UI hides more. Icons that only repeat the words next to them are gone from tabs, titles and buttons. So are the large mission picture on Overview, the ship on the Flagship button, and the pictures in the Construction queue and on the choices in Patrol and Expeditions.
+
+## 1.2.31
+
+- The Ally Help badge now counts every ally you could help. Before, it never showed more than your free fleet slots or shuttles.
+- The Relocate list shows richness as a pill: the richer the belt, the greener.
+
+## 1.2.30
+
+- A click on an ally's planet now also scrolls the game's system panel to that planet. It could be out of view, below the asteroid fields.
+
+## 1.2.29
+
+- The Leader box in the launch bar now says Include.
+
+## 1.2.28
+
+- A planet's name in our tables is now a link. Your own planet opens on the page the row is about: Buildings for a building, Research for research, Overview for a fleet. An ally's planet opens in the galaxy view.
+
+## 1.2.27
+
+- Tone down the UI is rebuilt. When it is on, the left menu has plain line icons, and fleets, reports and other rows on the Fleet tabs have no picture at the front. Some system messages lose theirs too.
+- Everything else it changed is back to the game's own: colors, fonts, backgrounds, labels, buttons and the icons on the pages.
+
+## 1.2.26
+
+- New on Expeditions and Patrol: a Leader box in the launch bar. Tick it to send your leader along. When they can't come, it says why, such as where they are or when they're back. The tick isn't remembered, so set it for each launch.
+
+## 1.2.25
+
+- New in PVE: Relocate on an outpost opens a list of the 10 nearest belts, with distance, richness, hydrogen and travel time. Relocate in a row sends the outpost there at once, without another question, and a move can't be cancelled. You can switch to another resource, or type the field ID of any other belt. With PVE off, the game's own form is back.
+
+## 1.2.24
+
+- Fixed: the badge for a new Genesis base or Genesis Core signal could stay away for hours, also after a reload. It now shows within seconds of the game's message. The same goes for artifacts your fleets bring home and outposts whose asteroid field has run out.
+
+## 1.2.23
+
+- Companion settings: the version is at the top, next to the title.
+
 ## 1.2.22
 
 - Tone down the UI: clearer colors. The line icons in the menu are blue instead of gray, Command Center's is gold, sections are a deeper blue, and progress bars have the game's full colors again. Fleets have their mission's color at the edge.
