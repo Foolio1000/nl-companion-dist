@@ -19,26 +19,31 @@ Badges are the numbers on the left menu and the Fleet tabs. Each one counts thin
 ### How to use them
 
 - Hover over a badge on the left menu to see what it counted. Click a line to go there.
-- Click the badge itself to go to the first thing on its list. For Messages that is the newest unread one.
-- Choose which badges show in Companion settings, or turn the whole module off there.
-- Choose types, next to Unread messages in settings, sets which messages get a badge. For artifacts, flagship modules and crew you choose the lowest tier. The messages themselves still arrive and stay unread.
-- Muted a planet or moon in the game’s own planet list? Its build or shipyard badge is hidden here too.
-- The shipyard icons in the game’s planet list follow our Shipyard idle badges. A planet with two yards has an icon for each: P for the Planetary Shipyard, O for the Orbital Shipyard. Click one to mute that yard only.
-- For a badge on idle mining ships, enter a number in settings. It shows when more than that many are idle.
+- Click the badge to go straight to the first one, or for Messages to the newest unread one.
+- Choose which badges you see in Companion settings, or turn them all off.
+- To pick which messages get a badge, press Choose types next to Unread messages in settings. For artifacts, flagship modules and crew you choose the lowest tier. The messages still arrive and stay unread.
+- If you mute a planet or moon in the game’s own planet list, its build or shipyard badge is hidden here too.
+- In that list, an icon shows when a shipyard or lab is idle. A flask is the lab. On a planet with two shipyards, P is the Planetary Shipyard and O the Orbital Shipyard.
+- Overview, Buildings, Research and Shipyard have the same icons on the right of the header, for the planet you’re on. They show only while their badge is on in settings. Mute one there and it’s muted everywhere.
+- Click an icon to mute only that badge on that planet. The icon is then struck through. Click it again to undo.
+- To get a badge for idle mining ships, enter a number in settings. It shows when more than that many are idle.
 
 ### What they change
 
 - The game’s own count badges are hidden. You can turn any of them back on in settings.
 - Some Fleet tab badges count things you could do, such as pirate camps to attack. The Fleet number in the menu leaves those out.
 - Moons, Outposts and Leader get links in the left menu once you have them, as long as one of their badges is on.
-- Badges only read from the game. They never build, send or buy anything.
+- Badges never build, send or buy anything.
 
 ### Good to know
 
-- With about 20 planets and moons or more, some badges can take an hour or longer to appear the first time.
+- With about 40 planets and moons or more, some badges can take an hour or longer to appear the first time.
 - Without Command Center, a few badges don’t work. Settings shows which.
 
 ### What each badge means
+
+<details>
+<summary>Show the list</summary>
 
 **Station Operations**
 
@@ -105,7 +110,6 @@ Badges are the numbers on the left menu and the Fleet tabs. Each one counts thin
 **Outposts**
 
 - **Outpost to relocate:** The outpost is drifting, or its asteroid field has run out. An outpost under construction can’t move yet.
-- **Outpost upgrade ready:** The outpost holds enough ore and silicates for an upgrade.
 - **Outpost storage full:** At least one resource at the outpost has reached its storage limit, and the outpost isn’t moving.
 
 **Leader**
@@ -117,11 +121,13 @@ Badges are the numbers on the left menu and the Fleet tabs. Each one counts thin
 **Ally Help**
 
 - **Jobs you haven’t asked help for:** A building or research is running, you haven’t asked for help with it, and its Ask for help button isn’t grey.
-- **Allies you can help now:** Allies are asking for help, and your shuttle would get there in time. Free fleet slots don’t limit the number. With no shuttle free, the game doesn’t say who you can reach in time, so everyone who still needs help counts.
+- **Allies you can help now:** Allies are asking for help, and your shuttle would get there in time. With no shuttle free, everyone who still needs help counts.
 
 **Messages**
 
 - **Unread messages:** You have unread messages from players or the game, of the types you chose.
+
+</details>
 
 ## Planet tables
 
@@ -129,61 +135,60 @@ Planet tables show Buildings, Research and Shipyard as a list, grouped by type.
 
 ### How to use them
 
-- Click a row to open it. Click a section heading to open or close the section. It stays that way on every planet.
-- Click a column heading to sort. A third click brings back the game’s order. The Companion remembers how each page is sorted.
+- Click a section heading to open or close it. It stays that way on every planet.
+- Click a column heading to sort. A third click brings back the game’s order. Each page remembers its sorting.
 - A cost in red is more than the planet holds. Hover over it to see how much more you need.
-- Bring missing, or Bring in the Shipyard, asks which planet to bring it from and opens the Fleet page. With Logistics on, the cargo and ships are filled in for you.
-- Hide takes a row off the list. It moves to the Hidden section at the bottom. A hidden building is hidden on that planet only.
-- The type you choose, such as Science, stays chosen when you switch between Table and Cards.
-- Search looks in every type. In Buildings and Research it finds names, descriptions and effects, and in Research also what something unlocks. In the Shipyard it finds ship names only.
-- The boxes above the list filter it. Hover over one to see what it does. The Companion remembers them for each page.
-- An opened row shows every effect and what is still needed. Its links open the game’s page for it.
-- With Command Center, an opened research has a button that adds it to your research plan or removes it.
+- Bring missing, or Bring in the Shipyard, asks which planet to bring it from and opens the Fleet page. With Logistics on, the cargo and ships are filled in.
+- Hide moves a row to the Hidden section at the bottom. A building is hidden on that planet only.
+- Search looks in every type. It finds names, descriptions and effects, and in Research also what something unlocks. In the Shipyard it finds ship names only.
+- The boxes above the list filter it, and each page remembers them. Hover over one to see what it does.
+- Click a row to see every effect and what is still needed, with links to the game’s page for it.
+- With Command Center, an opened research has a button to add it to your plan or take it off.
 
 ### What the numbers mean
 
-- ROI is how many days until the extra output has paid for the upgrade. It uses the resource values in settings.
-- The green mark shows the lowest ROI you can choose from.
-- RSS per energy is what an energy building costs for each unit of energy it adds. The green mark shows the lowest.
+- ROI is how many days it takes the extra output to pay for the upgrade, at the resource values in settings.
+- RSS per energy is what an energy building costs for each unit of energy it adds.
+- Green marks the lowest ROI you can choose, and the lowest RSS per energy.
 - All clock times are server time.
 
 ### Good to know
 
-- During an upgrade of the Research Lab or a shipyard, the game takes no new research or ships there. Those buttons are grey, and Maintain still works.
-- When a ship order needs more crew than you have free, you choose which buildings give up workers.
-- The buttons do what the game’s own buttons do, once for each click.
+- While the Research Lab or a shipyard is upgrading, the game takes no new research or ships there, so those buttons are grey. Maintain still works.
+- If a ship order needs more crew than you have free, you choose which buildings give up workers.
+- Each click does what the game’s own button does, once.
 - Demolish and Dismantle ask you first. Cancel asks only when you don’t get everything back.
 - Demolish all levels, Plan and Add to plan need Command Center.
 
 ## Ally Help
 
-Ally Help is one page for asking your alliance for help with buildings and research, and for helping them with theirs. You find it in the left menu, above Alliance.
+Ally Help is one page for asking your alliance for help with buildings and research, and for helping them with theirs. It’s in the left menu, above Alliance.
 
 ### How to use it
 
 - Ask for help sends one request to your alliance. Ask for all does that for every job whose button isn’t grey, one a second, and stops if the game refuses one.
 - Send help sends a brigade by shuttle. Hover over the flight time to see the hydrogen it needs and the planet it leaves from.
-- Click a planet’s name to open it. Your own opens on Buildings or Research, whichever the job is; an ally’s opens in the galaxy view.
-- Send from picks another planet to send from. You see it when more than one planet has shuttles.
+- Click a planet’s name to open it. Yours opens on Buildings or Research, an ally’s in the galaxy view.
+- If more than one planet has shuttles, Send from lets you choose which one to use.
 - When you start research, or a building on a planet that wasn’t building, a small window offers to ask for help. You can turn it off in settings.
 
 ### Good to know
 
-- The job that saves the most time comes first in each section. Click a heading to sort by it. The Companion remembers the filter, the sorting and which sections you closed.
+- The job that saves the most time comes first in each section. Click a heading to sort by it. Your filter, sorting and closed sections are remembered.
 - “Up to” is a fifth of the full time, the most we have seen help take off.
-- Ask for help is grey when help would save less than 10 minutes. You can change that number in settings. The small window has no such limit.
+- Ask for help is grey when help would save less than 10 minutes. You can change that in settings. The small window has no such limit.
 - Send help is grey when the job finishes before your shuttle gets there.
 - You can only send help after you research Experience Exchange. Asking doesn’t need it.
 - The game’s own list is still there: open Alliance, then Help requests.
 
 ## Templates
 
-Templates are fleets you save once and use again. Each one is for one exact target, such as Ambush 2, and shows up when you send a fleet there. The Templates tab on the Fleet page lists them all.
+Templates are fleets you save once and use again. Each is for one exact target, such as Ambush 2, and shows up when you send a fleet there. The Templates tab on the Fleet page lists them all.
 
 ### How to use them
 
-- Open a send window and the template you last used for that target is filled in. Click another one to switch. You can turn filling in off in settings. The launch bar of the PVE module still fills in what you choose there.
-- Change the ships or carriers there, then click Save to keep the change in the template, or Save as new for a second one.
+- Open a send window and the template you last used for that target is filled in. Click another one to switch. You can turn this off in settings; the PVE launch bar still fills in what you choose there.
+- Change the ships or carriers there, then click Save to update the template, or Save as new for a second one.
 - On the Templates tab, click a row to change it. New template starts an empty one.
 - Bring in templates copies the ones you saved in the game or in 0.5. The originals stay as they are.
 
@@ -201,29 +206,29 @@ Templates are fleets you save once and use again. Each one is for one exact targ
 
 ## PVE
 
-PVE puts a launch bar at the top of six Fleet tabs: Genesis, Xenoarchaeology, Expeditions, Patrol, Wormholes and Pirates. It shows what you are about to send and how many are out, and remembers your choices. It also gives you a list of belts to move an outpost to, and one of systems to survey.
+PVE puts a launch bar at the top of six Fleet tabs: Genesis, Xenoarchaeology, Expeditions, Patrol, Wormholes and Pirates. It shows what you’re about to send and how many are out. It also lists belts to move an outpost to and systems to survey.
 
 ### Expeditions and Patrol
 
-- Choose the zone, depth, mode and hours with the game’s own buttons. They are the same the next time you open the tab.
-- Choose the planet and the template in the bar, then press Launch. The template is filled in again for the next one.
-- On Expeditions, tick Leader to send your leader along, if they are on that planet. The tick isn’t remembered: set it for each launch.
-- These fleets leave from the planet on screen. Choosing a planet in the bar switches the whole game to it, and so does opening the tab.
+- Choose the zone, depth, mode and hours with the game’s own buttons. They’re the same the next time you open the tab.
+- Choose the planet and template in the bar, then press Launch. The template is filled in again for the next one.
+- On Expeditions, tick Leader to send your leader along, if they’re on that planet. You tick it again for each launch.
+- These fleets leave from the planet on screen. Opening the tab, or choosing a planet in the bar, switches the whole game to that planet.
 - Launch is off when the game can’t send the fleet, and the bar says why.
 
 ### When a fleet leaves
 
-- After Launch or Relocate, a green message at the bottom says that the fleet is on its way. If the game refuses, the message is red and gives the reason.
-- It comes with the game’s launch sound. That follows the game’s own sound settings, so you hear nothing while the game is muted or Fleet sounds is at 0.
-- After a launch, our launch buttons are off until the game has answered, for half a second at least. So a double click sends one fleet. Without an answer they come back after half a minute, and the message says so.
+- After a launch with one of our buttons, a green message at the bottom says the fleet is on its way. If the game refuses, it’s red and gives the reason. Relocate, surveys from our table and Send help count as launches too.
+- You also hear the game’s launch sound, unless the game is muted or Fleet sounds is at 0.
+- Our launch buttons are off until the game answers, so a double click sends one fleet. Without an answer they come back after half a minute, and the message says so.
 
 ### Genesis, Wormholes and Pirates
 
-- Each row has its own planet and template. Nearest is the closest planet that has the ships of the template. If none has them all, it is the closest with some of them.
-- It only knows the ships on your other planets once their counts are loaded, which needs Command Center. Otherwise it goes by distance alone.
+- Each row has its own planet and template. Nearest is the closest planet that has all the ships of the template, or if none does, some of them.
+- Nearest knows the ships on your other planets once their counts are loaded, which needs Command Center. Otherwise it goes by distance alone.
 - Launch from in the bar is for every row on the tab. Change a row’s planet to make an exception for this visit.
 - Attack or Enter opens the game’s window with both filled in. You send it from there.
-- On a Genesis attack, the retreat setting you last chose is put back too. Check it before you send.
+- A Genesis attack also gets the retreat setting you last chose. Check it before you send.
 
 ### Xenoarchaeology
 
@@ -232,8 +237,8 @@ PVE puts a launch bar at the top of six Fleet tabs: Genesis, Xenoarchaeology, Ex
 ### Relocate an outpost
 
 - Relocate on the Outposts page opens a list of the 10 nearest full belts in Dead Space. It starts with what the outpost mines, and Resource switches to another kind.
-- Relocate in a row sends the outpost there at once, without another question. A move can’t be cancelled.
-- The hydrogen comes out of the outpost itself. If it holds too little, the cost is red and the button is off.
+- Relocate in a row sends the outpost there at once, without asking first. A move can’t be cancelled.
+- The hydrogen comes from the outpost itself. If it holds too little, the cost is red and the button is off.
 - Belts with a quest, an eruption or a fleet or outpost of yours aren’t listed, nor is one you sent an outpost to in the last 6 hours. For any other belt, type its field ID in the last row.
 - The game doesn’t say which belts other players’ outposts are on. If it refuses a belt, its answer is in the row.
 
@@ -250,7 +255,7 @@ Logistics helps you move resources between your planets.
 
 ### Bring missing
 
-- In the planet tables, click Bring missing and pick a planet. The Dispatch page opens with the cargo and transports filled in. Check it, then press Dispatch Fleet yourself.
+- In the planet tables, click Bring missing and pick a planet. The Dispatch page opens with the cargo and transports filled in. Check them, then press Dispatch Fleet yourself.
 - It never loads more than the planet has or its transports can carry, and it leaves the hydrogen the flight needs.
 - If that doesn’t cover everything, Partial load above Dispatch Fleet shows what will still be missing.
 - Change any number you like. It won’t be filled in again.
@@ -258,14 +263,14 @@ Logistics helps you move resources between your planets.
 ### Resources on their way
 
 - Buildings, Research, Shipyard and your moons’ pages list the fleets bringing resources there, the next to land first. The list is hidden when nothing is coming.
-- It shows transfers, deliveries and loaded fleets coming home. Fleets that are still mining or exploring aren’t in it, because their cargo can still change.
+- It shows transfers, deliveries and loaded fleets coming home. Fleets still mining or exploring aren’t in it, because their cargo can change.
 - Over storage, in red, is what won’t fit once everything has landed.
 - Hover over an amount for the exact number, over a countdown for the landing time, or over a mission for its number of ships.
 
 ### Already on its way
 
 - Bring missing counts deliveries, transfers and loaded fleets coming home as if they had landed, and brings only the rest.
-- When all of it is already coming, the button says On its way. Hover over it to see when the last of it lands.
+- When everything is already coming, the button says On its way. Hover over it to see when the last of it lands.
 
 ## General
 
@@ -273,7 +278,7 @@ General holds small tools that work on every page: your fleet slots, your to-do 
 
 ### Fleet slots
 
-- The top bar shows how many fleet slots you use and how many you have, such as 7/12. It turns yellow when all are in use.
+- The top bar shows how many fleet slots you use and how many you have, such as 7/12. It turns yellow when all are in use, and counts down to the next free one in minutes and seconds.
 - Fleets on their way home still count. Patrols, logistics routes and moves of the Command Vessel don’t.
 
 ### To-do list
@@ -285,15 +290,15 @@ General holds small tools that work on every page: your fleet slots, your to-do 
 
 ### Tone down the UI
 
-- Turn this on in General settings if the game looks too loud to you. It is off until you do.
+- Turn this on in General settings if the game looks too busy for you. It’s off until you do.
 - The left menu gets plain line icons.
-- Fleets and reports in a list lose the picture at the front of the row, on every Fleet tab and in System messages. A player’s own picture on a message stays.
-- The large mission picture on Overview, the ship on the Flagship button and the pictures in the Construction queue go, and so do those on the choices in Patrol and Expeditions.
-- An icon that only repeats the words next to it goes too, on tabs, titles and buttons. An icon without words stays.
+- Fleets, reports and System messages lose the picture at the front of the row. A player’s own picture on a message stays.
+- These pictures go too: the large mission on Overview, the ship on the Flagship button, the Construction queue, and the choices in Patrol and Expeditions.
+- Icons that only repeat the words next to them go. Icons without words stay.
 - Colors, text and backgrounds stay as they are.
 
 ### Good to know
 
 - If the game ever warns about unsupported automation, the whole Companion stops at once and says so. It stays off until you turn it on again at the top of Companion settings.
-- Only you see the list. It is saved in this browser, for each player and server.
+- Only you see your to-do list. It’s saved in this browser, for each player and server.
 - With General off, the slots and the list are hidden and the game has its own look. Your tasks and choices are kept.

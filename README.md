@@ -1,6 +1,6 @@
 # Nexus Legacy Companion
 
-A free add-on for the browser game Nexus Legacy. It adds badges that tell you what needs attention, tables for your buildings, research and ships, saved fleets, and a page for alliance help. It never builds, sends or buys anything unless you click.
+A free add-on for the browser game Nexus Legacy. It shows what needs your attention, turns Buildings, Research and Shipyard into tables, and saves you clicks when you send fleets or help allies. It never builds, sends or buys anything unless you click.
 
 > **Only tested in Chrome on a computer.** It may not work in other browsers or on a phone.
 
@@ -17,44 +17,44 @@ A free add-on for the browser game Nexus Legacy. It adds badges that tell you wh
 
 ## What you get
 
-- **Badges** on the menu that count what is waiting for you, such as an empty build queue or full storage.
-- **Planet tables** for Buildings, Research and Shipyard, with costs, times and what pays back soonest.
-- **Ally Help**, one page to ask your alliance for help and to help others.
-- **Templates**, fleets you save once and use again.
-- **PVE**, a launch bar for expeditions, patrols, pirates and more.
-- **Logistics**, which fills in deliveries and shows the resources on their way.
-- **General**, small tools such as fleet slots in the top bar, a to-do list and a calmer look.
+- **Badges** on the menu for things waiting for you, such as an empty build queue or full storage
+- **Planet tables** with costs, times and how soon an upgrade pays for itself
+- **Ally Help**, one page to ask your alliance for help and to help others
+- **Templates**, fleets you save once and use again
+- **PVE**, a launch bar for expeditions, patrols, pirates and more
+- **Logistics**, which fills in deliveries and shows resources on their way
+- **General**, with fleet slots in the top bar, a to-do list and a calmer look
 
-You can switch each of these off. The [guide](GUIDE.md) explains them all.
+You can turn off any part you don't want. The [guide](GUIDE.md) explains them all.
 
 ## Install
 
-You need Chrome on a computer. You only do this once. Install the Companion only from this page, so you know you have the real one.
+You only do this once, in Chrome on a computer. Install only from this page, so you know you have the real one.
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/), the browser extension that runs the Companion.
-2. Allow it to run scripts: right-click the Tampermonkey icon, choose **Manage Extension**, and turn on **Allow User Scripts**.
-3. **[Click here to install the Companion](https://raw.githubusercontent.com/Foolio1000/nl-companion-dist/main/nl-companion.user.js)**. Tampermonkey opens a page. Press **Install** there.
-4. Open Nexus Legacy, or reload it if it's already open. **Companion guide** and **Companion settings** are now in the left menu.
+2. Right-click the Tampermonkey icon, choose **Manage Extension**, and turn on **Allow User Scripts**.
+3. **[Click here to install the Companion](https://raw.githubusercontent.com/Foolio1000/nl-companion-dist/main/nl-companion.user.js)**, then press **Install** on the page that opens.
+4. Open Nexus Legacy, or reload it. **Companion guide** and **Companion settings** are now in the left menu.
 
-If you used version 0.5, turn it off in Tampermonkey. The two can't run together.
+If you have version 0.5, turn it off in Tampermonkey. The two can't run together.
 
 ### If it doesn't work
 
-- **The install link shows an error, such as 503:** GitHub is busy. Wait a few minutes, or use the [spare link](https://cdn.jsdelivr.net/gh/Foolio1000/nl-companion-dist@4c1342d758dceda49f3598aaa9aff9c4fb902771/nl-companion.user.js). It can give you an older version, which then updates itself.
+- **The install link shows an error, such as 503:** GitHub is busy. Wait a few minutes, or use the [spare link](https://cdn.jsdelivr.net/gh/Foolio1000/nl-companion-dist@4c1342d758dceda49f3598aaa9aff9c4fb902771/nl-companion.user.js). It may give you an older version, which then updates itself.
 - **Nothing new in the left menu:** check step 2, then reload the game.
-- **Still stuck:** [tell us](https://github.com/Foolio1000/nl-companion-dist/issues/new/choose).
+- **Still stuck:** [ask us](https://github.com/Foolio1000/nl-companion-dist/issues/new/choose).
 
 ## Updates
 
-You don't have to do anything. While the game is open, the Companion gets new versions by itself and switches to them when you're idle or away. The [release notes](CHANGELOG.md) say what changed.
+The Companion updates itself while the game is open, and switches to the new version when you're idle or away. The [release notes](CHANGELOG.md) say what changed.
 
-## Turn it off
+## Turn it off or remove it
 
-To turn off one part, or the whole Companion, open **Companion settings** in the game. To remove it, delete it in Tampermonkey.
+Turn off one part, or everything, in **Companion settings** in the game. To remove the Companion, delete it in Tampermonkey.
 
 ## Your data
 
-The Companion works with what the game shows your own account. Your settings, templates and to-do list are saved in your browser. It talks only to the game and to GitHub, where it looks for new versions, and it sends nothing about you to us.
+Your settings, templates and to-do list are saved in your browser. The Companion talks only to the game and to GitHub, where it looks for new versions. It sends us nothing about you.
 
 ---
 
