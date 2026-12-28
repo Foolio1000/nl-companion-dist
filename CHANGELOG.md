@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.2.50
+
+- The small window that offers to ask for help now always shows when you start research, or a building on a planet that wasn’t building. Before, it showed only for jobs of an hour or more, and only when help saved enough. The setting for the hours is gone.
+- It also shows when you start a building right after the last one there ended.
+
 ## 1.2.49
 
 - Launch on Expeditions and Patrol, and Relocate for an outpost, now tell you at the bottom of the page how it went: green when the game says the fleet is on its way, red with the reason when it isn’t. With the green message comes the game’s launch sound. It follows the game’s Mute and Fleet sounds.
