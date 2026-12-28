@@ -29,7 +29,7 @@ You can switch each of these off. The [guide](GUIDE.md) explains them all.
 
 ## Install
 
-You need Chrome on a computer. You only do this once.
+You need Chrome on a computer. You only do this once. Install the Companion only from this page, so you know you have the real one.
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/), the browser extension that runs the Companion.
 2. Allow it to run scripts: right-click the Tampermonkey icon, choose **Manage Extension**, and turn on **Allow User Scripts**.
