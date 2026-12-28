@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.2.52
+
+- Badges: you can now choose which messages get a badge. In Companion settings, press Choose types next to Unread messages. Most types are on or off. For artifacts you identify, flagship modules and crew you choose the lowest tier, such as Legendary only. The messages themselves still arrive and stay unread. Everything is on until you change it.
+- “Artifact recovered” is on or off, because the game doesn’t say the tier until the artifact is identified.
+- A new system message shows on the badge sooner, without a read.
+- Companion settings now open with every module’s card closed. Click a card to open it.
+
 ## 1.2.51
 
 - PVE: Fleet, Surveys has a new table at the bottom, Launch Surveys. It lists the 10 nearest systems you can survey, measured from the survey planet you choose above it. Survey sends 1 Probe there at once. The row leaves and the next system moves up. Systems still on cooldown, with a survey of yours on its way, or not fully explored aren’t listed.
