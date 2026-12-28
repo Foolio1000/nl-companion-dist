@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.53
+
+- Buildings: Cancel no longer asks when you get everything back, also when higher levels in the queue are cancelled with it. It still asks when you would lose something. For ships it now also asks when your storage is too full for the refund.
+
 ## 1.2.52
 
 - Badges: you can now choose which messages get a badge. In Companion settings, press Choose types next to Unread messages. Most types are on or off. For artifacts you identify, flagship modules and crew you choose the lowest tier, such as Legendary only. The messages themselves still arrive and stay unread. Everything is on until you change it.
