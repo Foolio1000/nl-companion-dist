@@ -1,6 +1,6 @@
 # Nexus Legacy Companion
 
-A free add-on for the browser game Nexus Legacy. It shows what needs your attention, turns Buildings, Research and Shipyard into tables, and saves you clicks when you send fleets or help allies. It never builds, sends or buys anything unless you click.
+A free add-on for the browser game Nexus Legacy. It shows what needs your attention, turns Buildings, Research and Shipyard into tables, and saves you clicks when you send fleets or help allies.
 
 > **Only tested in Chrome on a computer.** It may not work in other browsers or on a phone.
 
