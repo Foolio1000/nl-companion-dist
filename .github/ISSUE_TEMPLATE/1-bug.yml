@@ -28,3 +28,8 @@ body:
     attributes:
       label: Browser
       placeholder: Chrome on Windows
+  - type: input
+    id: modules
+    attributes:
+      label: Modules that are on
+      description: Report a problem in Companion settings fills this in for you.
