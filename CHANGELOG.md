@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.45
+
+- For development only: a temporary log of the game’s live events, for three days in the developer’s own browser. In your copy it does nothing and saves nothing. A later version takes it out again.
+
 ## 1.2.44
 
 - Badges, Fewer than 3 active artifacts is now called Free artifact slot and counts your real number of slots. A scientist leader at level 15 has a fourth one, going by the game’s code. If you had turned the badge off, it stays off.
