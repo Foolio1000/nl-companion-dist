@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.47
+
+- The badge for a paused route now shows on Logistics in the menu instead of on Fleet.
+
 ## 1.2.46
 
 - For development only: the temporary log from 1.2.45 also notes the developer’s own launches, scans and route changes. In your copy it still does nothing and saves nothing.
