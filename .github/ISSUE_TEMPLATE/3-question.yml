@@ -1,6 +1,5 @@
 name: Ask a question
 description: Something about the Companion isn't clear.
-labels: [question]
 body:
   - type: markdown
     attributes:

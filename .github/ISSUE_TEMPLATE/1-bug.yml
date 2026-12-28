@@ -1,6 +1,5 @@
 name: Report a bug
 description: Something in the Companion is wrong or doesn't work.
-labels: [bug]
 body:
   - type: markdown
     attributes:

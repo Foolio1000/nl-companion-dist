@@ -1,6 +1,5 @@
 name: Request a feature
 description: An idea for a new feature or a change.
-labels: [enhancement]
 body:
   - type: markdown
     attributes:

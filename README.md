@@ -59,3 +59,5 @@ Your settings, templates and to-do list are saved in your browser. The Companion
 ---
 
 Made by a player. Not an official part of Nexus Legacy.
+
+Open source under the [MIT license](LICENSE). The icons are from [Lucide](https://lucide.dev), under their own license.
