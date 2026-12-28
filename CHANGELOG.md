@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.48
+
+- Patrol no longer has the Leader box in the launch bar. Expeditions keeps it.
+
 ## 1.2.47
 
 - The badge for a paused route now shows on Logistics in the menu instead of on Fleet.
