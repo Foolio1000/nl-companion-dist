@@ -4,7 +4,7 @@ A free add-on for the browser game Nexus Legacy. It adds badges that tell you wh
 
 > **Only tested in Chrome on a computer.** It may not work in other browsers or on a phone.
 
-**[Install](#install)** · **[Guide](GUIDE.md)** · **[Release notes](CHANGELOG.md)** · **[Report a problem or ask for something](https://github.com/Foolio1000/nl-companion-dist/issues/new/choose)**
+**[Install](#install)** · **[Guide](GUIDE.md)** · **[Release notes](CHANGELOG.md)** · **[Report a bug, request a feature or ask a question](https://github.com/Foolio1000/nl-companion-dist/issues/new/choose)**
 
 ![The Buildings page as a table: levels, costs, time and one button per row](pictures/planet-tables.png)
 
