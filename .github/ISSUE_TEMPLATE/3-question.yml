@@ -1,0 +1,15 @@
+name: Ask a question
+description: Something about the Companion isn't clear.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [guide](https://github.com/Foolio1000/nl-companion-dist/blob/main/GUIDE.md) may already have the answer.
+
+        Everyone can read this page. Leave out anything you don't want other players to see, also in screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to know?
+    validations:
+      required: true
