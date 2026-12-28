@@ -2,16 +2,37 @@
 
 A free add-on for the browser game Nexus Legacy. It adds badges that tell you what needs attention, tables for your buildings, research and ships, saved fleets, and a page for alliance help. It never builds, sends or buys anything unless you click.
 
+> **Only tested in Chrome on a computer.** It may not work in other browsers or on a phone.
+
 **[Install](#install)** · **[Guide](GUIDE.md)** · **[Release notes](CHANGELOG.md)** · **[Report a problem or ask for something](https://github.com/Foolio1000/nl-companion-dist/issues/new/choose)**
+
+![The Buildings page as a table: levels, costs, time and one button per row](pictures/planet-tables.png)
+
+<details>
+<summary>Another picture: Ally Help</summary>
+
+![Ally Help: your own jobs to ask help for, and allies you can help](pictures/ally-help.png)
+
+</details>
+
+## What you get
+
+- **Badges** on the menu that count what is waiting for you, such as an empty build queue or full storage.
+- **Planet tables** for Buildings, Research and Shipyard, with costs, times and what pays back soonest.
+- **Ally Help**, one page to ask your alliance for help and to help others.
+- **Templates**, fleets you save once and use again.
+- **PVE**, a launch bar for expeditions, patrols, pirates and more.
+- **Logistics**, which fills in deliveries and shows the resources on their way.
+- **General**, small tools such as fleet slots in the top bar, a to-do list and a calmer look.
+
+You can switch each of these off. The [guide](GUIDE.md) explains them all.
 
 ## Install
 
-You need Chrome or Edge on a computer. It takes a few minutes, and you only do it once.
+You need Chrome on a computer. You only do this once.
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/), the browser extension that runs the Companion.
-2. Allow it to run scripts:
-   - **Chrome:** right-click the Tampermonkey icon, choose **Manage Extension**, and turn on **Allow User Scripts**.
-   - **Edge:** open `edge://extensions` and turn on **Developer mode**.
+2. Allow it to run scripts: right-click the Tampermonkey icon, choose **Manage Extension**, and turn on **Allow User Scripts**.
 3. **[Click here to install the Companion](https://raw.githubusercontent.com/Foolio1000/nl-companion-dist/main/nl-companion.user.js)**. Tampermonkey opens a page. Press **Install** there.
 4. Open Nexus Legacy, or reload it if it's already open. **Companion guide** and **Companion settings** are now in the left menu.
 
@@ -30,6 +51,10 @@ You don't have to do anything. While the game is open, the Companion gets new ve
 ## Turn it off
 
 To turn off one part, or the whole Companion, open **Companion settings** in the game. To remove it, delete it in Tampermonkey.
+
+## Your data
+
+The Companion works with what the game shows your own account. Your settings, templates and to-do list are saved in your browser. It talks only to the game and to GitHub, where it looks for new versions, and it sends nothing about you to us.
 
 ---
 
