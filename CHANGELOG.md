@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.46
+
+- For development only: the temporary log from 1.2.45 also notes the developer’s own launches, scans and route changes. In your copy it still does nothing and saves nothing.
+
 ## 1.2.45
 
 - For development only: a temporary log of the game’s live events, for three days in the developer’s own browser. In your copy it does nothing and saves nothing. A later version takes it out again.
