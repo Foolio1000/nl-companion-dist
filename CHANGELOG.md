@@ -1,5 +1,18 @@
 # Release notes
 
+## 1.2.54
+
+- Badges show up about 3 seconds after something changes in the game, not 5 to 20 minutes later. While more keeps changing, they update once a minute.
+- Paused routes are still checked every 20 minutes, because the game doesn’t report them. After an outpost lands, its route is checked right away and again a few minutes later.
+- The Outpost upgrade ready badge is gone.
+- Overview, Buildings, Research and Shipyard now show the idle reminders for the planet you’re on, at the right of the header. Mute one there and it’s muted everywhere.
+- A flask in the planet list and the headers tells you a planet’s lab is idle. Click it to mute the Research idle badge for that planet.
+- When all your fleet slots are in use, the top bar counts down to the next free one. Ally Help no longer repeats that time.
+- Send help on the Ally Help page now tells you whether the shuttle left, with the game’s launch sound.
+- The Shipyard header is shorter: “Planetary 10”, “Orbital 5”, and no count of ships here.
+- Launch on Expeditions and Patrol no longer clicks twice, and opening those tabs no longer clicks by itself.
+- In the Shipyard, Enter in the amount box no longer also presses a button in the window that opens.
+
 ## 1.2.53
 
 - Buildings: Cancel no longer asks when you get everything back, also when higher levels in the queue are cancelled with it. It still asks when you would lose something. For ships it now also asks when your storage is too full for the refund.
