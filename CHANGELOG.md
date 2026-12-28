@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.2.49
+
+- Launch on Expeditions and Patrol, and Relocate for an outpost, now tell you at the bottom of the page how it went: green when the game says the fleet is on its way, red with the reason when it isn’t. With the green message comes the game’s launch sound. It follows the game’s Mute and Fleet sounds.
+- After a launch, these buttons are off until the game has answered, for half a second at least, so a double click sends one fleet.
+- The launch bar says Sent only when the game took the fleet. When the connection fails, it says to check first whether the fleet left.
+
 ## 1.2.48
 
 - Patrol no longer has the Leader box in the launch bar. Expeditions keeps it.
