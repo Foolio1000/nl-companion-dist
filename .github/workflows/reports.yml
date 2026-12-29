@@ -1,0 +1,67 @@
+# Gives every new report a label. How it judges is in .github/reports/rules.md.
+#
+# Reports are written by strangers, so this is split in two:
+#   judge  Claude reads the report. It has no tools, and this job can change nothing on GitHub.
+#   apply  Sets the label. It never sees Claude or the report's text, and accepts only a label from the list.
+# Neither job can change a file.
+name: New reports
+
+on:
+  issues:
+    types: [opened]
+  schedule:
+    # Once an hour, for reports the first run missed.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+# Each new report has its own run, so none is cancelled for another. Hourly runs go one at a time.
+concurrency:
+  group: reports-${{ github.event.issue.number || 'hourly' }}
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    # GitHub tells the player who wrote a report when its run fails. The hourly run tells the owner.
+    continue-on-error: ${{ github.event_name == 'issues' }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      verdicts: ${{ steps.judge.outputs.verdicts }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: waiting
+        run: node .github/reports/review.mjs gather
+        env:
+          REPORT: ${{ github.event.issue.number }}
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.waiting.outputs.count != '0'
+        run: npm install --global @anthropic-ai/claude-code@2.1.358
+      - id: judge
+        if: steps.waiting.outputs.count != '0'
+        run: node .github/reports/review.mjs judge
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+  apply:
+    needs: judge
+    if: needs.judge.outputs.verdicts != ''
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ github.event_name == 'issues' }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node .github/reports/review.mjs apply
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERDICTS: ${{ needs.judge.outputs.verdicts }}
