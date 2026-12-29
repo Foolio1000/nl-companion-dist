@@ -1,0 +1,48 @@
+# When players get another version, its release notes are posted on Discord.
+# Claude has no part in this: the job copies the notes that are already in CHANGELOG.md.
+# "Run workflow" under Actions posts the notes of the current version in one channel, for a test.
+# When a post failed, look in the channel first. If it isn't there, choose "Re-run failed jobs" on that run.
+name: Update posts
+
+on:
+  push:
+    branches: [main]
+    # A version that only the first copy gets doesn't change this file.
+    paths: [version.json]
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: The channel to post in
+        required: true
+        type: choice
+        options: [DISCORD_WEBHOOK, DISCORD_WEBHOOK_PUBLIC]
+
+permissions:
+  contents: read
+
+# Two releases close together are posted in their order.
+concurrency:
+  group: update-posts
+
+jobs:
+  post:
+    # A run started by hand on another branch would post that branch's notes.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      # One channel's fault doesn't stop the other's post, and only the failed one is run again.
+      fail-fast: false
+      matrix:
+        channel: ${{ fromJSON(inputs.channel && format('["{0}"]', inputs.channel) || '["DISCORD_WEBHOOK", "DISCORD_WEBHOOK_PUBLIC"]') }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          # The version players had before is read from the commit before.
+          fetch-depth: 0
+      - run: node .github/updates/post.mjs
+        env:
+          CHANNEL: ${{ matrix.channel }}
+          WEBHOOK: ${{ secrets[matrix.channel] }}
+          BEFORE: ${{ github.event.before }}
