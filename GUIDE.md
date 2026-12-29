@@ -21,7 +21,7 @@ Badges are the numbers on the left menu and the Fleet tabs. Each one counts thin
 - Hover over a badge on the left menu to see what it counted. Click a line to go there.
 - Click the badge to go straight to the first one, or for Messages to the newest unread one.
 - Choose which badges you see in Companion settings, or turn them all off.
-- To pick which messages get a badge, press Choose types next to Unread messages in settings. For artifacts, flagship modules and crew you choose the lowest tier. The messages still arrive and stay unread.
+- To pick which messages get a badge, open Messages in the badge settings. For artifacts, flagship modules and crew you choose the lowest tier. At first those three show only Legendary, and routine kinds are off. The messages still arrive and stay unread.
 - If you mute a planet or moon in the game’s own planet list, its build or shipyard badge is hidden here too.
 - In that list, an icon shows when a build queue, shipyard or lab is idle. A flask is the lab. On a planet with two shipyards, P is the Planetary Shipyard and O the Orbital Shipyard.
 - Overview, Buildings, Research and Shipyard have the same icons on the right of the header, for the planet you’re on. They show only while their badge is on in settings. Mute one there and it’s muted everywhere.

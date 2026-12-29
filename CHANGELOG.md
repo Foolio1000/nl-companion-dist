@@ -1,5 +1,20 @@
 # Release notes
 
+## 1.3.0
+
+The first version for players. The Companion adds:
+
+- Badges on the menu for things waiting for you, such as an empty build queue or full storage.
+- Tables on the planet pages, with costs, times and how soon an upgrade pays for itself.
+- Ally Help, one page to ask your alliance for help and to help others.
+- Fleet templates, and a launch bar for expeditions, patrols, pirates and more.
+- Deliveries filled in for you, and a view of the resources on their way.
+- Fleet slots in the top bar, a to-do list and a calmer look.
+
+You can turn off any part in Companion settings. The Companion guide in the left menu explains each one.
+
+# Test versions
+
 ## 1.2.55
 
 - After an update, a line at the top of the game shows your new version, with a link to what’s new. It goes away when you press the link or the X.
