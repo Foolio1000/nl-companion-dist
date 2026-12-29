@@ -23,9 +23,9 @@ Badges are the numbers on the left menu and the Fleet tabs. Each one counts thin
 - Choose which badges you see in Companion settings, or turn them all off.
 - To pick which messages get a badge, press Choose types next to Unread messages in settings. For artifacts, flagship modules and crew you choose the lowest tier. The messages still arrive and stay unread.
 - If you mute a planet or moon in the game’s own planet list, its build or shipyard badge is hidden here too.
-- In that list, an icon shows when a shipyard or lab is idle. A flask is the lab. On a planet with two shipyards, P is the Planetary Shipyard and O the Orbital Shipyard.
+- In that list, an icon shows when a build queue, shipyard or lab is idle. A flask is the lab. On a planet with two shipyards, P is the Planetary Shipyard and O the Orbital Shipyard.
 - Overview, Buildings, Research and Shipyard have the same icons on the right of the header, for the planet you’re on. They show only while their badge is on in settings. Mute one there and it’s muted everywhere.
-- Click an icon to mute only that badge on that planet. The icon is then struck through. Click it again to undo.
+- Click an icon to hide only that badge on that planet, for 24 hours, 7 days or for good. The icon is then struck through. Click it again to change that.
 - To get a badge for idle mining ships, enter a number in settings. It shows when more than that many are idle.
 
 ### What they change
@@ -190,7 +190,7 @@ Templates are fleets you save once and use again. Each is for one exact target, 
 - Open a send window and the template you last used for that target is filled in. Click another one to switch. You can turn this off in settings; the PVE launch bar still fills in what you choose there.
 - Change the ships or carriers there, then click Save to update the template, or Save as new for a second one.
 - On the Templates tab, click a row to change it. New template starts an empty one.
-- Bring in templates copies the ones you saved in the game or in 0.5. The originals stay as they are.
+- Bring in templates copies the ones you saved in the game or in version 0.5 of the Companion. The originals stay as they are.
 
 ### Mining
 
@@ -201,7 +201,7 @@ Templates are fleets you save once and use again. Each is for one exact target, 
 
 - If the planet doesn’t have every ship, you get what is there and see what is missing.
 - Templates never send a fleet. You press the game’s own button.
-- There are none for Swarm hives, the Pirate King or temporary events. The game’s own stay in those windows.
+- There are none for Deliver, Swarm hives, the Pirate King or temporary events. The game’s own stay in those windows.
 - They are saved in this browser, for each player and server.
 
 ## PVE
@@ -299,6 +299,7 @@ General holds small tools that work on every page: your fleet slots, your to-do 
 
 ### Good to know
 
+- Something wrong? Press Report a problem at the top of Companion settings.
 - If the game ever warns about unsupported automation, the whole Companion stops at once and says so. It stays off until you turn it on again at the top of Companion settings.
 - Only you see your to-do list. It’s saved in this browser, for each player and server.
 - With General off, the slots and the list are hidden and the game has its own look. Your tasks and choices are kept.

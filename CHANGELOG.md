@@ -1,5 +1,14 @@
 # Release notes
 
+## 1.2.55
+
+- After an update, a line at the top of the game shows your new version, with a link to what’s new. It goes away when you press the link or the X.
+- Companion settings now has What’s new and Report a problem at the top. Report a problem opens the bug form on GitHub, with your version, browser and modules filled in.
+- Buildings: a Diplomatic Embassy or Quantum Nexus you already have on another planet no longer shows up as buildable after a day.
+- After Send help or a survey, there’s now at least 0.6 seconds before you can launch again, up from 0.5.
+- The Companion guide is shorter and easier to read.
+- The Companion now has the MIT license, so anyone may use, change and share it.
+
 ## 1.2.54
 
 - Badges show up about 3 seconds after something changes in the game, not 5 to 20 minutes later. While more keeps changing, they update once a minute.
