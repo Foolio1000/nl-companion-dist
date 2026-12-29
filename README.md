@@ -38,7 +38,7 @@ You only do this once, in Chrome on a PC. Install only from this page, so you kn
 
 ### If it doesn't work
 
-- **The install link shows an error, such as 503:** GitHub is busy. Wait a few minutes, or use the [spare link](https://cdn.jsdelivr.net/gh/Foolio1000/nl-companion-dist@4c1342d758dceda49f3598aaa9aff9c4fb902771/nl-companion.user.js). It may give you an older version, which then updates itself.
+- **The install link shows an error, such as 503:** GitHub is busy. Wait a few minutes, or use the [spare link](https://cdn.jsdelivr.net/gh/Foolio1000/nl-companion-dist@c43d52ad3d3054181ddd12c5a51b300c49f76cc8/nl-companion.user.js). It may give you an older version, which then updates itself.
 - **Nothing new in the left menu:** check step 2, then reload the game.
 - **Still stuck:** [ask us](https://github.com/Foolio1000/nl-companion-dist/issues/new/choose).
 
