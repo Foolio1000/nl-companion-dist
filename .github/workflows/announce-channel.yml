@@ -1,0 +1,27 @@
+# Posts one approved text in the new Discord channel, once. Removed again after that.
+name: Announcement in the new channel
+
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: The approved text
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    # Once only: not a second run, and not the same run again.
+    if: github.ref == 'refs/heads/main' && github.run_number == 1 && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node .github/updates/announce.mjs
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
