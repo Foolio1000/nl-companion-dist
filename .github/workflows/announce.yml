@@ -14,8 +14,8 @@ permissions:
 
 jobs:
   post:
-    # Once only: not a second run, and not the same run again.
-    if: github.ref == 'refs/heads/main' && github.run_number == 1 && github.run_attempt == 1
+    # Once only. Discord refused the first run, so nothing was posted by it.
+    if: github.ref == 'refs/heads/main' && github.run_number == 2 && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

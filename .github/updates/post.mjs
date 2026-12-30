@@ -60,8 +60,11 @@ export async function send(webhook, content, ask = fetch, wait = (ms) => new Pro
     if (res.ok) return;
     // The post may be there all the same, as with no answer.
     if (res.status >= 500) throw new Error(`Discord had a fault: ${res.status}. Look in the channel before you run this again`);
-    if (n === 4 || res.status !== 429) throw new Error(`Discord refused the post: ${res.status}${res.status === 404 || res.status === 401 ? '. The webhook was deleted or its address is wrong' : ''}`);
-    const said = Number((await res.json().catch(() => null))?.retry_after ?? NaN);
+    const answer = await res.json().catch(() => null);
+    // Discord's own number for the fault says what to change. A 220001 is a forum channel, which wants a title.
+    const why = Number.isInteger(answer?.code) ? `, Discord's code ${answer.code}` : '';
+    if (n === 4 || res.status !== 429) throw new Error(`Discord refused the post: ${res.status}${why}${res.status === 404 || res.status === 401 ? '. The webhook was deleted or its address is wrong' : ''}`);
+    const said = Number(answer?.retry_after ?? NaN);
     await wait(Math.min(Number.isFinite(said) ? said * 1000 + 500 : 5000 * n, 60_000));
   }
 }
