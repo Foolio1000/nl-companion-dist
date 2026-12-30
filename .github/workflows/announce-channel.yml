@@ -14,8 +14,8 @@ permissions:
 
 jobs:
   post:
-    # Once only: not a second run, and not the same run again.
-    if: github.ref == 'refs/heads/main' && github.run_number == 1 && github.run_attempt == 1
+    # Once only. The first run was cancelled in the queue, before any step.
+    if: github.ref == 'refs/heads/main' && github.run_number == 2 && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
