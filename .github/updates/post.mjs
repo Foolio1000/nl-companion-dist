@@ -48,11 +48,11 @@ export function postOf(version, notes) {
 export async function send(webhook, content, ask = fetch, wait = (ms) => new Promise((r) => { setTimeout(r, ms); })) {
   if (!/^https:\/\/((canary|ptb)\.)?discord(app)?\.com\/api\/(v\d+\/)?webhooks\/\d+\/[\w-]+$/.test(webhook)) throw new Error('The secret isn’t a Discord webhook address');
   // Pings nobody, whatever the notes say, and shows no previews of links.
-  const body = JSON.stringify({ username: 'Nexus Legacy Companion', content, allowed_mentions: { parse: [] }, flags: 4 });
+  const message = { username: 'Nexus Legacy Companion', content, allowed_mentions: { parse: [] }, flags: 4 };
   for (let n = 1; ; n++) {
     let res;
     try {
-      res = await ask(`${webhook}?wait=true`, { method: 'POST', headers: { 'content-type': 'application/json' }, body, redirect: 'error', signal: AbortSignal.timeout(20_000) });
+      res = await ask(`${webhook}?wait=true`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(message), redirect: 'error', signal: AbortSignal.timeout(20_000) });
     } catch {
       // It may have arrived, so it isn't sent again.
       throw new Error('Discord didn’t answer. Look in the channel before you run this again');
@@ -61,7 +61,14 @@ export async function send(webhook, content, ask = fetch, wait = (ms) => new Pro
     // The post may be there all the same, as with no answer.
     if (res.status >= 500) throw new Error(`Discord had a fault: ${res.status}. Look in the channel before you run this again`);
     const answer = await res.json().catch(() => null);
-    // Discord's own number for the fault says what to change. A 220001 is a forum channel, which wants a title.
+    // A forum channel wants a title. The first line is that, and the rest is the post.
+    if (answer?.code === 220001 && !message.thread_name) {
+      const [first, ...rest] = content.split('\n');
+      message.thread_name = first.replaceAll('*', '').slice(0, 100);
+      message.content = rest.join('\n').trim();
+      continue;
+    }
+    // Discord's own number for the fault says what to change.
     const why = Number.isInteger(answer?.code) ? `, Discord's code ${answer.code}` : '';
     if (n === 4 || res.status !== 429) throw new Error(`Discord refused the post: ${res.status}${why}${res.status === 404 || res.status === 401 ? '. The webhook was deleted or its address is wrong' : ''}`);
     const said = Number(answer?.retry_after ?? NaN);

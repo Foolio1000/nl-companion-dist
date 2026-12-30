@@ -65,6 +65,18 @@ test('it pings nobody, waits when Discord says so, and never sends twice after n
   await assert.rejects(send(HOOK, 'x', async () => { n++; return Response.json({ retry_after: 1 }, { status: 429 }); }, async () => {}), /429/);
   assert.equal(n, 7);
 });
+test('in a forum channel the first line is the title, and nothing is said twice', async () => {
+  const sent = [];
+  const forum = async (_, o) => { const b = JSON.parse(o.body); sent.push(b); return b.thread_name ? new Response('{}') : Response.json({ code: 220001 }, { status: 400 }); };
+  await send(HOOK, '**Companion 1.3.1 is out**\n- One\n\nLast', forum);
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1].thread_name, 'Companion 1.3.1 is out');
+  assert.equal(sent[1].content, '- One\n\nLast');
+  assert.deepEqual(sent[1].allowed_mentions, { parse: [] });
+  let n = 0;
+  await assert.rejects(send(HOOK, 'a\nb', async () => { n++; return Response.json({ code: 220001 }, { status: 400 }); }), /220001/);
+  assert.equal(n, 2, 'only once more');
+});
 test('only a Discord address gets the post', async () => {
   for (const bad of ['http://discord.com/api/webhooks/1/a', 'https://discord.com.evil.example/api/webhooks/1/a', 'https://example.com/', `${HOOK}?thread_id=1`, `${HOOK}\nx`]) await assert.rejects(send(bad, 'x', async () => assert.fail('asked')), /isn’t a Discord/);
 });
