@@ -1,0 +1,31 @@
+# When a version goes live, David gets an email: in their Chrome first, later for players and new installs.
+# Claude has no part in this. The email is a comment on the release's commit that names the repository's owner.
+name: Tell David what is live
+
+on:
+  push:
+    branches: [main]
+    paths: [version.json, early.json, nl-companion.user.js]
+
+permissions:
+  # To comment on the commit.
+  contents: write
+
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          # What was live before is read from the commit before.
+          fetch-depth: 0
+      - run: node .github/updates/live.mjs
+        env:
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          GH_TOKEN: ${{ github.token }}
