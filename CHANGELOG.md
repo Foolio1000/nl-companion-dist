@@ -1,5 +1,32 @@
 # Release notes
 
+## 1.3.3
+
+- Patrol and Expeditions: fixed a fault where your template was chosen but none of its ships were picked.
+
+## 1.3.2
+
+- French (beta): when the game is in French, the Companion is too. We haven’t been able to confirm the translations, so some may be wrong. If one is, press Report a problem in Companion settings.
+- Patrol and Expeditions: you can launch when a planet is short of ships. What is there goes, and the bar says what is missing.
+- Patrol and Expeditions: your template stays chosen after you reload the page.
+- Logistics: clicking the badge shows your paused routes right away.
+- Badges: a click now scrolls to what the badge counted, such as the unread report, the artifacts to study or the full outpost storage.
+- Research: the Artifacts, Recycling and Projects tabs also show when the game isn’t in English.
+- Buildings, Research, Shipyard and Ally Help: the buttons at the end of each row stay in view in narrower windows.
+- Launch Mining: belt names stay readable in narrower windows. Space and Escort are hidden there to make room.
+- Ally Help: a planet’s name stays clickable next to a long player name.
+- Fleet: the template list is wide enough for its longest text.
+
+## 1.3.1
+
+- Mining: a new table under Missions lists the 10 nearest belts for the resource you choose, with how many ships each one needs. Launch opens a window with the fleet filled in from your mining template, and Send fleet sends it.
+- Fleet: Load all puts everything a planet has in a delivery or transfer.
+- Research: what you’re already researching on another planet is now under Unavailable.
+- Shipyard: at most 3 kinds of damaged ships show. Press Show more for the rest. Your choice stays on every planet.
+- Shipyard: "On its way" is no longer cut off.
+- Buildings: damaged buildings you can repair are at the top, even if you hid them.
+- Ally Help: the pop-up that offers to ask for help opens where you clicked.
+
 ## 1.3.0
 
 The first version for players. The Companion adds:

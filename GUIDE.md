@@ -18,7 +18,7 @@ Badges are the numbers on the left menu and the Fleet tabs. Each one counts thin
 
 ### How to use them
 
-- Hover over a badge on the left menu to see what it counted. Click a line to go there.
+- Hover over a badge on the left menu to see what it counted. Click a line to go there. The page scrolls to the report, artifacts or storage it means.
 - Click the badge to go straight to the first one, or for Messages to the newest unread one.
 - Choose which badges you see in Companion settings, or turn them all off.
 - To pick which messages get a badge, open Messages in the badge settings. For artifacts, flagship modules and crew you choose the lowest tier. At first those three show only Legendary, and routine kinds are off. The messages still arrive and stay unread.
@@ -74,7 +74,7 @@ Badges are the numbers on the left menu and the Fleet tabs. Each one counts thin
 
 **Logistics**
 
-- **Route paused:** A logistics route is switched off.
+- **Route paused:** A logistics route is switched off. A click shows your paused routes.
 
 **Fleet**
 
@@ -140,6 +140,7 @@ Planet tables show Buildings, Research and Shipyard as a list, grouped by type.
 - A cost in red is more than the planet holds. Hover over it to see how much more you need.
 - Bring missing, or Bring in the Shipyard, asks which planet to bring it from and opens the Fleet page. With Logistics on, the cargo and ships are filled in.
 - Hide moves a row to the Hidden section at the bottom. A building is hidden on that planet only.
+- Damaged buildings you can repair are at the top, even if you hid them.
 - Search looks in every type. It finds names, descriptions and effects, and in Research also what something unlocks. In the Shipyard it finds ship names only.
 - The boxes above the list filter it, and each page remembers them. Hover over one to see what it does.
 - Click a row to see every effect and what is still needed, with links to the game’s page for it.
@@ -170,7 +171,7 @@ Ally Help is one page for asking your alliance for help with buildings and resea
 - Send help sends a brigade by shuttle. Hover over the flight time to see the hydrogen it needs and the planet it leaves from.
 - Click a planet’s name to open it. Yours opens on Buildings or Research, an ally’s in the galaxy view.
 - If more than one planet has shuttles, Send from lets you choose which one to use.
-- When you start research, or a building on a planet that wasn’t building, a small window offers to ask for help. You can turn it off in settings.
+- When you start research, or a building on a planet that wasn’t building, a small window beside your click offers to ask for help. You can turn it off in settings.
 
 ### Good to know
 
@@ -200,13 +201,13 @@ Templates are fleets you save once and use again. Each is for one exact target, 
 ### Good to know
 
 - If the planet doesn’t have every ship, you get what is there and see what is missing.
-- Templates never send a fleet. You press the game’s own button.
+- Templates never send a fleet. You press the button that does.
 - There are none for Deliver, Swarm hives, the Pirate King or temporary events. The game’s own stay in those windows.
 - They are saved in this browser, for each player and server.
 
 ## PVE
 
-PVE puts a launch bar at the top of six Fleet tabs: Genesis, Xenoarchaeology, Expeditions, Patrol, Wormholes and Pirates. It shows what you’re about to send and how many are out. It also lists belts to move an outpost to and systems to survey.
+PVE puts a launch bar at the top of six Fleet tabs: Genesis, Xenoarchaeology, Expeditions, Patrol, Wormholes and Pirates. It shows what you’re about to send and how many are out. It also lists belts to mine or move an outpost to, and systems to survey.
 
 ### Expeditions and Patrol
 
@@ -218,7 +219,7 @@ PVE puts a launch bar at the top of six Fleet tabs: Genesis, Xenoarchaeology, Ex
 
 ### When a fleet leaves
 
-- After a launch with one of our buttons, a green message at the bottom says the fleet is on its way. If the game refuses, it’s red and gives the reason. Relocate, surveys from our table and Send help count as launches too.
+- After a launch with one of our buttons, a green message at the bottom says the fleet is on its way. If the game refuses, it’s red and gives the reason. Relocate, surveys and mining from our tables, and Send help count as launches too.
 - You also hear the game’s launch sound, unless the game is muted or Fleet sounds is at 0.
 - Our launch buttons are off until the game answers, so a double click sends one fleet. Without an answer they come back after half a minute, and the message says so.
 
@@ -249,6 +250,18 @@ PVE puts a launch bar at the top of six Fleet tabs: Genesis, Xenoarchaeology, Ex
 - Systems aren’t listed for 4 hours after a survey, while a survey of yours is on its way, or before you have fully explored them.
 - Survey is off when the planet has no Probes or no fleet slot is free. Hover over it to see why.
 
+### Launch mining
+
+- The table on Mining, under Missions, lists the 10 nearest belts of one resource. Choose the resource, the launch planet and your mining template above it.
+- You can list belts in one kind of space only, or set the least richness and the least percent left.
+- Each row shows how many mining ships empty that belt. The number is amber when the planet has too few ships or escorts, and the hover says which. A row plans at least 20, unless the planet has too few ships or escorts for that.
+- Click Excavator to mine with Excavators instead. Ships that can’t mine the resource are gray.
+- Launch opens a window with the fleet filled in. Change any number, tick the leader if they should come along, then press Send fleet.
+- Templates that follow the mining ships keep their ratio of escorts. A template for a whole fleet sends its own numbers. No escort sends the mining ships and 1 Excavator.
+- A large fleet mines slower, and Efficiency shows by how much. The fleet still brings home the same amount.
+- The retreat setting and the Galactic Highway are as you last chose them in the game’s own mining window.
+- Belts with a fleet or outpost of yours, or reserved for a quest or an alliance, aren’t listed.
+
 ## Logistics
 
 Logistics helps you move resources between your planets.
@@ -259,6 +272,12 @@ Logistics helps you move resources between your planets.
 - It never loads more than the planet has or its transports can carry, and it leaves the hydrogen the flight needs.
 - If that doesn’t cover everything, Partial load above Dispatch Fleet shows what will still be missing.
 - Change any number you like. It won’t be filled in again.
+
+### Load all
+
+- On Fleet, under Dispatch, a delivery or transfer has a Load all button above its resources. It loads 100% of every resource there.
+- Once you pick ships, the hydrogen the flight needs stays behind.
+- It picks no ships and doesn’t check their room. Fit transports to cargo picks them, and the game warns when they can’t carry it all.
 
 ### Resources on their way
 
@@ -300,6 +319,7 @@ General holds small tools that work on every page: your fleet slots, your to-do 
 ### Good to know
 
 - Something wrong? Press Report a problem at the top of Companion settings.
+- The Companion follows the language you choose in the game. We have English and French so far, and any other language shows English.
 - If the game ever warns about unsupported automation, the whole Companion stops at once and says so. It stays off until you turn it on again at the top of Companion settings.
 - Only you see your to-do list. It’s saved in this browser, for each player and server.
 - With General off, the slots and the list are hidden and the game has its own look. Your tasks and choices are kept.
